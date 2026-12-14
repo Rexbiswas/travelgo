@@ -12,9 +12,9 @@ export default function BookingModal() {
   const [customerName, setCustomerName] = useState(user?.name || 'Alex Morgan');
   const [customerEmail, setCustomerEmail] = useState(user?.email || 'alex.morgan@travelgo.com');
   const [customerPhone, setCustomerPhone] = useState('+91 98765 43210');
-  const [checkIn, setCheckIn] = useState(new Date().toISOString().split('T')[0]);
+  const [checkIn, setCheckIn] = useState(() => new Date().toISOString().split('T')[0]);
   const [checkOut, setCheckOut] = useState(
-    new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0]
+    () => new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0]
   );
   const [guests, setGuests] = useState(2);
   const [rooms, setRooms] = useState(1);

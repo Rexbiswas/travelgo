@@ -86,7 +86,7 @@ export default function LoginPage() {
                 My Bookings
               </Link>
               <Link
-                href="/destinations"
+                href="/offers"
                 className="py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-bold transition-colors"
               >
                 Explore Deals

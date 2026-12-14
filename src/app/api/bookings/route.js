@@ -1,42 +1,51 @@
-import { NextResponse } from 'next/server';
+import { bookingService } from '@/modules/bookings/booking.service';
+import { searchParamsToObject } from '@/lib/validation/common';
+import { successResponse } from '@/lib/responses/apiResponse';
+import { handleApiError } from '@/lib/errors/AppError';
+import { createCorrelationId, getRequestLogger } from '@/lib/logger';
 
-export async function POST(request) {
+export async function GET(request) {
+  const correlationId = createCorrelationId();
+  const reqLogger = getRequestLogger(request, correlationId);
+
   try {
-    const body = await request.json();
-    const { title, destination, checkIn, checkOut, guests, price, customerName, customerEmail } = body;
+    const { searchParams } = new URL(request.url);
+    const result = await bookingService.listBookings(searchParamsToObject(searchParams));
 
-    if (!title || !customerName || !customerEmail) {
-      return NextResponse.json(
-        { success: false, message: 'Missing required booking details' },
-        { status: 400 }
-      );
-    }
-
-    const bookingId = `TG-${Math.floor(100000 + Math.random() * 900000)}`;
-    const confirmation = {
-      id: bookingId,
-      title,
-      destination: destination || 'Global',
-      checkIn: checkIn || new Date().toISOString().split('T')[0],
-      checkOut: checkOut || new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
-      guests: guests || 2,
-      totalPriceINR: price || 12000,
-      customerName,
-      customerEmail,
-      status: 'Confirmed',
-      createdAt: new Date().toISOString(),
-      confirmationCode: `VOUCHER-${bookingId}`,
-    };
-
-    return NextResponse.json({
-      success: true,
-      message: 'Booking confirmed successfully!',
-      data: confirmation,
+    reqLogger.info({ status: 200, total: result.total }, 'Listed bookings');
+    return successResponse({
+      message: 'Bookings retrieved successfully',
+      data: result.items,
+      meta: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages: result.totalPages,
+      },
     });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, message: 'Invalid request payload' },
-      { status: 500 }
+    return handleApiError(error, { reqLogger, correlationId });
+  }
+}
+
+export async function POST(request) {
+  const correlationId = createCorrelationId();
+  const reqLogger = getRequestLogger(request, correlationId);
+
+  try {
+    const body = await request.json();
+    const booking = await bookingService.createBooking(body);
+
+    reqLogger.info(
+      { status: 201, bookingReference: booking.bookingReference },
+      'Created booking record'
     );
+    return successResponse({
+      message: 'Booking request recorded successfully',
+      data: booking,
+      status: 201,
+    });
+  } catch (error) {
+    return handleApiError(error, { reqLogger, correlationId });
   }
 }

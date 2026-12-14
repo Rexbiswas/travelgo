@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 
 const BookingContext = createContext();
 
@@ -49,6 +49,7 @@ export function BookingProvider({ children }) {
     type: 'hotel',
   });
   const [toasts, setToasts] = useState([]);
+  const toastCounterRef = useRef(0);
   const [user, setUser] = useState({
     isLoggedIn: true,
     name: 'Alex Morgan',
@@ -57,24 +58,27 @@ export function BookingProvider({ children }) {
     membership: 'TravelGo Elite Club',
   });
 
-  // Load from localStorage on mount
+  // Load from localStorage on mount asynchronously to avoid cascading render warnings
   useEffect(() => {
-    try {
-      const savedBookings = localStorage.getItem('travelgo_bookings');
-      if (savedBookings) {
-        setBookings(JSON.parse(savedBookings));
+    const timer = setTimeout(() => {
+      try {
+        const savedBookings = localStorage.getItem('travelgo_bookings');
+        if (savedBookings) {
+          setBookings(JSON.parse(savedBookings));
+        }
+        const savedCurrency = localStorage.getItem('travelgo_currency');
+        if (savedCurrency && CURRENCIES[savedCurrency]) {
+          setCurrency(savedCurrency);
+        }
+        const savedFavs = localStorage.getItem('travelgo_favorites');
+        if (savedFavs) {
+          setFavorites(JSON.parse(savedFavs));
+        }
+      } catch (e) {
+        console.error('Failed to restore from storage:', e);
       }
-      const savedCurrency = localStorage.getItem('travelgo_currency');
-      if (savedCurrency && CURRENCIES[savedCurrency]) {
-        setCurrency(savedCurrency);
-      }
-      const savedFavs = localStorage.getItem('travelgo_favorites');
-      if (savedFavs) {
-        setFavorites(JSON.parse(savedFavs));
-      }
-    } catch (e) {
-      console.error('Failed to restore from storage:', e);
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Sync bookings to localStorage
@@ -117,7 +121,8 @@ export function BookingProvider({ children }) {
 
   // Add toast
   const addToast = ({ title, message, type = 'info', duration = 4000 }) => {
-    const id = Date.now() + Math.random().toString(36).substr(2, 4);
+    toastCounterRef.current += 1;
+    const id = `toast-${toastCounterRef.current}`;
     setToasts((prev) => [...prev, { id, title, message, type }]);
     setTimeout(() => {
       removeToast(id);

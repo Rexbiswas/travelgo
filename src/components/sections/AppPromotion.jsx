@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import BrandLogo from '@/components/ui/BrandLogo';
 import { Check, Bus, Train, Plane } from 'lucide-react';
 
@@ -77,9 +78,11 @@ export default function AppPromotion() {
 
           {/* QR Code */}
           <div className="w-9 h-9 bg-white rounded-lg p-0.5 shadow-xs border border-blue-200/50 flex-shrink-0">
-            <img 
-              src="/images/qr_code_clean.png" 
-              alt="Scan QR code" 
+            <Image
+              src="/images/qr_code_clean.png"
+              alt="Scan QR code"
+              width={36}
+              height={36}
               className="w-full h-full object-contain"
             />
           </div>

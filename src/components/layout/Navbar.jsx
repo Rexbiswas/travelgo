@@ -17,7 +17,6 @@ import {
   Building2,
   Compass,
   Radar,
-  Map,
   LifeBuoy,
   FileText,
   LogOut,
@@ -26,8 +25,8 @@ import {
   ArrowRight,
   Clock,
   Tag,
-  CheckCircle2,
-  Sparkles,
+  BarChart3,
+  Network,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import BrandLogo from '@/components/ui/BrandLogo';
@@ -107,8 +106,11 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    setOpenDropdown(null);
-    setMobileMenuOpen(false);
+    const timer = setTimeout(() => {
+      setOpenDropdown(null);
+      setMobileMenuOpen(false);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [pathname]);
 
   const toggleDropdown = (name) => {
@@ -217,8 +219,8 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Center: Primary Navigation Links (Book Tickets, My Trips, Travel Tools, Support) */}
-        <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-[14.5px] font-medium text-[var(--text-main)] h-full">
+        {/* Center: Primary Navigation Links (Book Tickets, My Trips, Offers, Travel Tools, Support) */}
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-8 text-[14.5px] font-medium text-[var(--text-main)] h-full">
 
           {/* 1. Book Tickets Mega-Menu */}
           <div
@@ -227,7 +229,7 @@ export default function Navbar() {
             onMouseLeave={() => setOpenDropdown((prev) => (prev === 'tickets' ? null : prev))}
           >
             <button
-              onClick={() => toggleDropdown('tickets')}
+              onClick={() => setOpenDropdown('tickets')}
               className={`relative h-full flex items-center gap-1.5 px-2.5 rounded-lg transition-colors duration-150 cursor-pointer ${
                 openDropdown === 'tickets'
                   ? 'text-[var(--primary-blue)] font-semibold'
@@ -331,7 +333,7 @@ export default function Navbar() {
             onMouseLeave={() => setOpenDropdown((prev) => (prev === 'trips' ? null : prev))}
           >
             <button
-              onClick={() => toggleDropdown('trips')}
+              onClick={() => setOpenDropdown('trips')}
               className={`relative h-full flex items-center gap-1.5 px-2.5 rounded-lg transition-colors duration-150 cursor-pointer ${
                 pathname === '/bookings' || openDropdown === 'trips'
                   ? 'text-[var(--primary-blue)] font-semibold'
@@ -425,15 +427,19 @@ export default function Navbar() {
                     </Link>
                   </div>
 
-                  {/* Footer Link */}
-                  <div className="pt-2.5 mt-2.5 border-t border-[var(--border-subtle)] text-center">
-                    <Link
-                      href="/bookings?tab=upcoming"
-                      onClick={() => setOpenDropdown(null)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary-blue)] hover:underline"
-                    >
-                      <span>View all 3 upcoming trips</span>
-                      <ArrowRight className="w-3 h-3" />
+                  {/* Quick Links Row */}
+                  <div className="grid grid-cols-2 gap-1.5 pt-2.5 mt-2.5 border-t border-[var(--border-subtle)] text-[11px] font-semibold">
+                    <Link href="/bookings" onClick={() => setOpenDropdown(null)} className="px-2 py-1.5 rounded-lg hover:bg-[var(--primary-blue-light)] text-[var(--text-main)] hover:text-[var(--primary-blue)]">
+                      My Bookings
+                    </Link>
+                    <Link href="/bookings?tab=upcoming" onClick={() => setOpenDropdown(null)} className="px-2 py-1.5 rounded-lg hover:bg-[var(--primary-blue-light)] text-[var(--text-main)] hover:text-[var(--primary-blue)]">
+                      Upcoming Trips
+                    </Link>
+                    <Link href="/bookings?tab=cancelled" onClick={() => setOpenDropdown(null)} className="px-2 py-1.5 rounded-lg hover:bg-[var(--primary-blue-light)] text-[var(--text-main)] hover:text-[var(--primary-blue)]">
+                      Cancelled Trips
+                    </Link>
+                    <Link href="/bookings?tab=completed" onClick={() => setOpenDropdown(null)} className="px-2 py-1.5 rounded-lg hover:bg-[var(--primary-blue-light)] text-[var(--text-main)] hover:text-[var(--primary-blue)]">
+                      Booking History
                     </Link>
                   </div>
                 </motion.div>
@@ -441,14 +447,29 @@ export default function Navbar() {
             </AnimatePresence>
           </div>
 
-          {/* 3. Travel Tools Dropdown */}
+          {/* 3. Offers */}
+          <Link
+            href="/offers"
+            className={`relative h-full flex items-center px-2.5 transition-colors duration-150 ${
+              pathname === '/offers'
+                ? 'text-[var(--primary-blue)] font-semibold'
+                : 'hover:text-[var(--primary-blue)]'
+            }`}
+          >
+            <span>Offers</span>
+            {pathname === '/offers' && (
+              <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-[var(--primary-blue)] rounded-full" />
+            )}
+          </Link>
+
+          {/* 4. Travel Tools Dropdown */}
           <div
             className="relative h-full flex items-center"
             onMouseEnter={() => setOpenDropdown('tools')}
             onMouseLeave={() => setOpenDropdown((prev) => (prev === 'tools' ? null : prev))}
           >
             <button
-              onClick={() => toggleDropdown('tools')}
+              onClick={() => setOpenDropdown('tools')}
               className={`relative h-full flex items-center gap-1.5 px-2.5 rounded-lg transition-colors duration-150 cursor-pointer ${
                 pathname === '/track-journey' || pathname === '/tracking' || openDropdown === 'tools'
                   ? 'text-[var(--primary-blue)] font-semibold'
@@ -497,19 +518,37 @@ export default function Navbar() {
                   </Link>
 
                   <Link
-                    href="/#search"
+                    href="/offers"
                     onClick={() => setOpenDropdown(null)}
                     className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[var(--primary-blue-light)] transition-colors group cursor-pointer"
                   >
                     <div className="w-8 h-8 rounded-lg bg-[var(--primary-blue-light)] text-[var(--primary-blue)] flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-[var(--primary-blue)] group-hover:text-white transition-colors">
-                      <Map className="w-4 h-4" />
+                      <BarChart3 className="w-4 h-4" />
                     </div>
                     <div>
                       <span className="text-[13.5px] font-bold text-[var(--text-main)] group-hover:text-[var(--primary-blue)] transition-colors block">
-                        Route Explorer
+                        Price Insights
                       </span>
                       <p className="text-[11.5px] text-[var(--text-secondary)] leading-tight mt-0.5">
-                        Discover alternative travel routes.
+                        Explore sample fare deals &amp; trends.
+                      </p>
+                    </div>
+                  </Link>
+
+                  <Link
+                    href="/ai-planner"
+                    onClick={() => setOpenDropdown(null)}
+                    className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[var(--primary-blue-light)] transition-colors group cursor-pointer"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-[var(--primary-blue-light)] text-[var(--primary-blue)] flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-[var(--primary-blue)] group-hover:text-white transition-colors">
+                      <Network className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-[13.5px] font-bold text-[var(--text-main)] group-hover:text-[var(--primary-blue)] transition-colors block">
+                        Multi-Modal Journey Planner
+                      </span>
+                      <p className="text-[11.5px] text-[var(--text-secondary)] leading-tight mt-0.5">
+                        Combine Bus, Train &amp; Flight segments.
                       </p>
                     </div>
                   </Link>
@@ -725,6 +764,10 @@ export default function Navbar() {
                     <Award className="w-3.5 h-3.5 text-[var(--primary-blue)]" />
                     <span>Travel Points (1,250 pts)</span>
                   </Link>
+                  <Link href="/login" onClick={() => setOpenDropdown(null)} className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-[var(--text-main)] hover:bg-[var(--primary-blue-light)] hover:text-[var(--primary-blue)] transition-colors">
+                    <User className="w-3.5 h-3.5 text-[var(--primary-blue)]" />
+                    <span>Login / Account</span>
+                  </Link>
                   <div className="border-t border-[var(--border-subtle)] my-1"></div>
                   <button
                     onClick={() => {
@@ -741,10 +784,10 @@ export default function Navbar() {
             </AnimatePresence>
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile / Tablet Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-[var(--text-main)] hover:text-[var(--primary-blue)] focus:outline-none"
+            className="lg:hidden p-2 text-[var(--text-main)] hover:text-[var(--primary-blue)] focus:outline-none"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -752,10 +795,10 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Right-Side Slide-Over Drawer */}
+      {/* Mobile / Tablet Right-Side Slide-Over Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <div className="md:hidden fixed inset-0 z-50">
+          <div className="lg:hidden fixed inset-0 z-50">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -841,6 +884,16 @@ export default function Navbar() {
                   )}
                 </div>
 
+                {/* Offers */}
+                <Link
+                  href="/offers"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold text-[var(--text-main)] hover:bg-[var(--primary-blue-light)] hover:text-[var(--primary-blue)]"
+                >
+                  <Tag className="w-4 h-4 text-[var(--primary-blue)]" />
+                  <span>Offers</span>
+                </Link>
+
                 {/* Travel Tools Accordion */}
                 <div>
                   <button
@@ -855,12 +908,9 @@ export default function Navbar() {
                   </button>
                   {mobileExpanded.tools && (
                     <div className="pl-8 pr-3 py-1 space-y-1 bg-[#F8FAFC] rounded-lg mt-1">
-                      <Link href="/track-journey" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 text-xs font-medium text-[var(--text-main)] hover:text-[var(--primary-blue)]">
-                        Journey Tracker <span className="text-[9px] text-emerald-600 font-bold">(Live map &amp; radar)</span>
-                      </Link>
-                      <Link href="/#search" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 text-xs font-medium text-[var(--text-main)] hover:text-[var(--primary-blue)]">
-                        Route Explorer
-                      </Link>
+                      <Link href="/track-journey" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 text-xs font-medium text-[var(--text-main)] hover:text-[var(--primary-blue)]">Journey Tracker</Link>
+                      <Link href="/offers" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 text-xs font-medium text-[var(--text-main)] hover:text-[var(--primary-blue)]">Price Insights</Link>
+                      <Link href="/ai-planner" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 text-xs font-medium text-[var(--text-main)] hover:text-[var(--primary-blue)]">Multi-Modal Journey Planner</Link>
                     </div>
                   )}
                 </div>

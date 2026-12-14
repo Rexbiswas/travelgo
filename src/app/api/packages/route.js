@@ -1,24 +1,49 @@
-import { NextResponse } from 'next/server';
-import { packagesData } from '@/data/travelData';
+import { packageService } from '@/modules/packages/package.service';
+import { searchParamsToObject } from '@/lib/validation/common';
+import { successResponse } from '@/lib/responses/apiResponse';
+import { handleApiError } from '@/lib/errors/AppError';
+import { createCorrelationId, getRequestLogger } from '@/lib/logger';
 
 export async function GET(request) {
-  const { searchParams } = new URL(request.url);
-  const q = searchParams.get('q')?.toLowerCase();
+  const correlationId = createCorrelationId();
+  const reqLogger = getRequestLogger(request, correlationId);
 
-  let results = [...packagesData];
+  try {
+    const { searchParams } = new URL(request.url);
+    const result = await packageService.listPackages(searchParamsToObject(searchParams));
 
-  if (q) {
-    results = results.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.destination.toLowerCase().includes(q)
-    );
+    reqLogger.info({ status: 200, total: result.total, source: result.source }, 'Listed packages');
+    return successResponse({
+      message: 'Packages retrieved successfully',
+      data: result.items,
+      meta: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages: result.totalPages,
+        source: result.source,
+      },
+    });
+  } catch (error) {
+    return handleApiError(error, { reqLogger, correlationId });
   }
+}
 
-  return NextResponse.json({
-    success: true,
-    total: results.length,
-    timestamp: new Date().toISOString(),
-    data: results,
-  });
+export async function POST(request) {
+  const correlationId = createCorrelationId();
+  const reqLogger = getRequestLogger(request, correlationId);
+
+  try {
+    const body = await request.json();
+    const created = await packageService.createPackage(body);
+
+    reqLogger.info({ status: 201, slug: created.slug }, 'Created package');
+    return successResponse({
+      message: 'Package created successfully',
+      data: created,
+      status: 201,
+    });
+  } catch (error) {
+    return handleApiError(error, { reqLogger, correlationId });
+  }
 }

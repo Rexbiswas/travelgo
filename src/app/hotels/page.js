@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Search, Star, MapPin, Zap, Check, SlidersHorizontal, ShieldCheck, Wifi, Waves, Coffee } from 'lucide-react';
 import { hotelsData, destinationsData } from '@/data/travelData';
@@ -13,17 +13,11 @@ function HotelsContent() {
   const { formatPrice, openBookingModal } = useBooking();
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDestination, setSelectedDestination] = useState(initialDest);
+  const [selectedDestination, setSelectedDestination] = useState(() => initialDest.toLowerCase());
   const [maxPriceINR, setMaxPriceINR] = useState(30000);
   const [minRating, setMinRating] = useState(0);
   const [selectedAmenity, setSelectedAmenity] = useState('All');
   const [sortBy, setSortBy] = useState('featured');
-
-  useEffect(() => {
-    if (initialDest) {
-      setSelectedDestination(initialDest.toLowerCase());
-    }
-  }, [initialDest]);
 
   const amenitiesList = ['All', 'Infinity Pool', 'Spa & Wellness', 'Free High-Speed WiFi', 'Ski-In/Ski-Out', 'Private Beach'];
 

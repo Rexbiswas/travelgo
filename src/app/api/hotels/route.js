@@ -1,49 +1,49 @@
-import { NextResponse } from 'next/server';
-import { hotelsData } from '@/data/travelData';
+import { hotelService } from '@/modules/hotels/hotel.service';
+import { searchParamsToObject } from '@/lib/validation/common';
+import { successResponse } from '@/lib/responses/apiResponse';
+import { handleApiError } from '@/lib/errors/AppError';
+import { createCorrelationId, getRequestLogger } from '@/lib/logger';
 
 export async function GET(request) {
-  const { searchParams } = new URL(request.url);
-  const q = searchParams.get('q')?.toLowerCase();
-  const destination = searchParams.get('destination')?.toLowerCase();
-  const maxPrice = searchParams.get('maxPrice');
-  const minRating = searchParams.get('minRating');
-  const sortBy = searchParams.get('sortBy') || 'featured';
+  const correlationId = createCorrelationId();
+  const reqLogger = getRequestLogger(request, correlationId);
 
-  let results = [...hotelsData];
+  try {
+    const { searchParams } = new URL(request.url);
+    const result = await hotelService.listHotels(searchParamsToObject(searchParams));
 
-  if (q) {
-    results = results.filter(
-      (h) =>
-        h.name.toLowerCase().includes(q) ||
-        h.location.toLowerCase().includes(q) ||
-        h.description.toLowerCase().includes(q)
-    );
+    reqLogger.info({ status: 200, total: result.total, source: result.source }, 'Listed hotels');
+    return successResponse({
+      message: 'Hotels retrieved successfully',
+      data: result.items,
+      meta: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages: result.totalPages,
+        source: result.source,
+      },
+    });
+  } catch (error) {
+    return handleApiError(error, { reqLogger, correlationId });
   }
+}
 
-  if (destination && destination !== 'all') {
-    results = results.filter((h) => h.destinationId === destination || h.location.toLowerCase().includes(destination));
+export async function POST(request) {
+  const correlationId = createCorrelationId();
+  const reqLogger = getRequestLogger(request, correlationId);
+
+  try {
+    const body = await request.json();
+    const created = await hotelService.createHotel(body);
+
+    reqLogger.info({ status: 201, slug: created.slug }, 'Created hotel');
+    return successResponse({
+      message: 'Hotel created successfully',
+      data: created,
+      status: 201,
+    });
+  } catch (error) {
+    return handleApiError(error, { reqLogger, correlationId });
   }
-
-  if (maxPrice) {
-    results = results.filter((h) => h.pricePerNight <= Number(maxPrice));
-  }
-
-  if (minRating) {
-    results = results.filter((h) => h.rating >= Number(minRating));
-  }
-
-  if (sortBy === 'price_asc') {
-    results.sort((a, b) => a.pricePerNight - b.pricePerNight);
-  } else if (sortBy === 'price_desc') {
-    results.sort((a, b) => b.pricePerNight - a.pricePerNight);
-  } else if (sortBy === 'rating') {
-    results.sort((a, b) => b.rating - a.rating);
-  }
-
-  return NextResponse.json({
-    success: true,
-    total: results.length,
-    timestamp: new Date().toISOString(),
-    data: results,
-  });
 }

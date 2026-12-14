@@ -1,40 +1,49 @@
-import { NextResponse } from 'next/server';
-import { destinationsData } from '@/data/travelData';
+import { destinationService } from '@/modules/destinations/destination.service';
+import { searchParamsToObject } from '@/lib/validation/common';
+import { successResponse } from '@/lib/responses/apiResponse';
+import { handleApiError } from '@/lib/errors/AppError';
+import { createCorrelationId, getRequestLogger } from '@/lib/logger';
 
 export async function GET(request) {
-  const { searchParams } = new URL(request.url);
-  const q = searchParams.get('q')?.toLowerCase();
-  const region = searchParams.get('region');
+  const correlationId = createCorrelationId();
+  const reqLogger = getRequestLogger(request, correlationId);
 
-  let results = [...destinationsData];
+  try {
+    const { searchParams } = new URL(request.url);
+    const result = await destinationService.listDestinations(searchParamsToObject(searchParams));
 
-  if (q) {
-    results = results.filter(
-      (d) =>
-        d.name.toLowerCase().includes(q) ||
-        d.country.toLowerCase().includes(q) ||
-        d.description.toLowerCase().includes(q)
-    );
+    reqLogger.info({ status: 200, total: result.total, source: result.source }, 'Listed destinations');
+    return successResponse({
+      message: 'Destinations retrieved successfully',
+      data: result.items,
+      meta: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages: result.totalPages,
+        source: result.source,
+      },
+    });
+  } catch (error) {
+    return handleApiError(error, { reqLogger, correlationId });
   }
+}
 
-  if (region && region !== 'all') {
-    results = results.filter((d) => d.region.toLowerCase() === region.toLowerCase());
+export async function POST(request) {
+  const correlationId = createCorrelationId();
+  const reqLogger = getRequestLogger(request, correlationId);
+
+  try {
+    const body = await request.json();
+    const created = await destinationService.createDestination(body);
+
+    reqLogger.info({ status: 201, slug: created.slug }, 'Created destination');
+    return successResponse({
+      message: 'Destination created successfully',
+      data: created,
+      status: 201,
+    });
+  } catch (error) {
+    return handleApiError(error, { reqLogger, correlationId });
   }
-
-  // Inject real-time timestamp and jitter to live travelers
-  const realtimeResults = results.map((d) => ({
-    ...d,
-    activeTravelers: d.activeTravelers + Math.floor(Math.random() * 7) - 3,
-    weather: {
-      ...d.weather,
-      temp: d.weather.temp + (Math.random() > 0.5 ? 1 : 0),
-    },
-  }));
-
-  return NextResponse.json({
-    success: true,
-    total: realtimeResults.length,
-    timestamp: new Date().toISOString(),
-    data: realtimeResults,
-  });
 }

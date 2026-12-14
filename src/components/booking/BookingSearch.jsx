@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -67,7 +68,7 @@ export default function BookingSearch() {
     setPassengerOpen(false);
   };
 
-  const applyMode = (newMode, silent = false) => {
+  const applyMode = useCallback((newMode, silent = false) => {
     if (newMode === 'multimodal') {
       router.push('/ai-planner');
       return;
@@ -88,7 +89,7 @@ export default function BookingSearch() {
         type: 'info',
       });
     }
-  };
+  }, [router, addToast]);
 
   // Sync mode when arriving via Navbar (?mode=bus|train|flight|multimodal) or custom event
   useEffect(() => {
@@ -113,7 +114,7 @@ export default function BookingSearch() {
       window.removeEventListener('popstate', syncFromUrl);
       window.removeEventListener('travelgo:setMode', handleCustomMode);
     };
-  }, []);
+  }, [applyMode]);
 
   const handleSwap = () => {
     setSwapped((prev) => !prev);
@@ -539,15 +540,17 @@ export default function BookingSearch() {
         </form>
       </div>
 
-      {/* Real-Time Search Results Modal */}
-      <AnimatePresence>
-        {resultsModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-          >
+      {/* Real-Time Search Results Modal rendered in document.body portal */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {resultsModalOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+              >
             <motion.div
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -581,11 +584,11 @@ export default function BookingSearch() {
               <div className="flex items-center gap-2 py-3 overflow-x-auto text-[11px] font-bold text-[#64748B]">
                 <span className="text-[#2563EB] font-bold flex items-center gap-1">
                   <Zap className="w-3.5 h-3.5 text-[#2563EB]" />
-                  <span>Live Fare Sync</span>
+                  <span>Sample Demonstration Results</span>
                 </span>
                 <span className="text-slate-300">•</span>
-                <span className="bg-slate-100 px-2 py-0.5 rounded-full">Lowest Fare Guarantee</span>
-                <span className="bg-slate-100 px-2 py-0.5 rounded-full">Instant Digital Ticket</span>
+                <span className="bg-slate-100 px-2 py-0.5 rounded-full">Simulated Fare Preview</span>
+                <span className="bg-slate-100 px-2 py-0.5 rounded-full">Phase 1 Demo</span>
               </div>
 
               <div className="space-y-3">
@@ -658,8 +661,10 @@ export default function BookingSearch() {
               </div>
             </motion.div>
           </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   );
 }

@@ -1,0 +1,77 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "TravelGo API",
+    "version": "2.0.0",
+    "description": "TravelGo Phase 2 Backend Architecture & MongoDB Atlas REST API Contract"
+  },
+  "servers": [
+    { "url": "http://localhost:3000", "description": "Local Development Server" }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health & Database Status Check",
+        "responses": {
+          "200": { "description": "API and connection status returned" }
+        }
+      }
+    },
+    "/api/bookings": {
+      "get": {
+        "summary": "List bookings with pagination and filtering",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          { "name": "bookingStatus", "in": "query", "schema": { "type": "string", "enum": ["pending", "awaiting_provider", "confirmed", "cancelled", "completed"] } },
+          { "name": "transportType", "in": "query", "schema": { "type": "string", "enum": ["bus", "train", "flight", "hotel", "package", "multimodal"] } }
+        ],
+        "responses": {
+          "200": { "description": "Bookings retrieved" },
+          "400": { "description": "Invalid query parameters" },
+          "503": { "description": "Database not configured" }
+        }
+      },
+      "post": {
+        "summary": "Create a new booking record (starts as pending)",
+        "responses": {
+          "201": { "description": "Booking created" },
+          "400": { "description": "Validation error" },
+          "503": { "description": "Database not configured" }
+        }
+      }
+    },
+    "/api/bookings/{id}": {
+      "get": { "summary": "Get booking by MongoDB ObjectId", "responses": { "200": { "description": "Found" }, "400": { "description": "Malformed ObjectId" }, "404": { "description": "Not found" } } },
+      "patch": { "summary": "Update booking status or dates", "responses": { "200": { "description": "Updated" }, "400": { "description": "Validation error" }, "404": { "description": "Not found" } } },
+      "delete": { "summary": "Delete booking by ObjectId", "responses": { "200": { "description": "Deleted" }, "404": { "description": "Not found" } } }
+    },
+    "/api/destinations": {
+      "get": { "summary": "List destinations (DB or demonstration fallback)", "responses": { "200": { "description": "Destinations list" } } },
+      "post": { "summary": "Create destination", "responses": { "201": { "description": "Created" }, "400": { "description": "Validation error" }, "409": { "description": "Duplicate slug" } } }
+    },
+    "/api/destinations/{id}": {
+      "get": { "summary": "Get destination by ObjectId", "responses": { "200": { "description": "Found" }, "404": { "description": "Not found" } } },
+      "patch": { "summary": "Update destination", "responses": { "200": { "description": "Updated" }, "404": { "description": "Not found" } } },
+      "delete": { "summary": "Delete destination", "responses": { "200": { "description": "Deleted" }, "404": { "description": "Not found" } } }
+    },
+    "/api/hotels": {
+      "get": { "summary": "List hotels with price/rating filters", "responses": { "200": { "description": "Hotels list" } } },
+      "post": { "summary": "Create hotel", "responses": { "201": { "description": "Created" }, "400": { "description": "Validation error" } } }
+    },
+    "/api/hotels/{id}": {
+      "get": { "summary": "Get hotel by ObjectId", "responses": { "200": { "description": "Found" }, "404": { "description": "Not found" } } },
+      "patch": { "summary": "Update hotel", "responses": { "200": { "description": "Updated" }, "404": { "description": "Not found" } } },
+      "delete": { "summary": "Delete hotel", "responses": { "200": { "description": "Deleted" }, "404": { "description": "Not found" } } }
+    },
+    "/api/packages": {
+      "get": { "summary": "List packages", "responses": { "200": { "description": "Packages list" } } },
+      "post": { "summary": "Create package", "responses": { "201": { "description": "Created" }, "400": { "description": "Validation error" } } }
+    },
+    "/api/packages/{id}": {
+      "get": { "summary": "Get package by ObjectId", "responses": { "200": { "description": "Found" }, "404": { "description": "Not found" } } },
+      "patch": { "summary": "Update package", "responses": { "200": { "description": "Updated" }, "404": { "description": "Not found" } } },
+      "delete": { "summary": "Delete package", "responses": { "200": { "description": "Deleted" }, "404": { "description": "Not found" } } }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Bot, X, MapPin, ArrowRight, Clock, Zap, Leaf, Wallet } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -38,9 +38,19 @@ export default function FloatingAiButton() {
   const isDraggingRef = useRef(false);
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [fromCity, setFromCity] = useState('New Delhi');
   const [toCity, setToCity] = useState('Mumbai');
   const [mode, setMode] = useState('fastest');
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 40);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   if (pathname === '/ai-planner') return null;
 
@@ -56,6 +66,7 @@ export default function FloatingAiButton() {
         >
           <motion.button
             type="button"
+            layout
             drag
             dragConstraints={constraintsRef}
             dragElastic={0.1}
@@ -76,10 +87,24 @@ export default function FloatingAiButton() {
               }
             }}
             aria-label="Open Smart AI Panel"
-            className="pointer-events-auto fixed bottom-5 right-4 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[var(--primary-blue)] hover:bg-[var(--primary-blue-hover)] text-white text-xs font-bold shadow-[0_8px_24px_rgba(37,99,235,0.4)] border border-blue-400/30 touch-none select-none cursor-grab active:cursor-grabbing"
+            className={`pointer-events-auto fixed bottom-5 right-4 inline-flex items-center rounded-full bg-[var(--primary-blue)] hover:bg-[var(--primary-blue-hover)] text-white text-xs font-bold shadow-[0_8px_24px_rgba(37,99,235,0.4)] border border-blue-400/30 touch-none select-none cursor-grab active:cursor-grabbing transition-[padding] duration-200 ${
+              isScrolled ? 'p-3.5' : 'px-4 py-3 gap-2'
+            }`}
           >
-            <Bot className="w-4 h-4" />
-            <span>Plan with AI</span>
+            <Bot className="w-5 h-5 flex-shrink-0" />
+            <AnimatePresence initial={false}>
+              {!isScrolled && (
+                <motion.span
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 'auto' }}
+                  exit={{ opacity: 0, width: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden whitespace-nowrap"
+                >
+                  Plan with AI
+                </motion.span>
+              )}
+            </AnimatePresence>
           </motion.button>
         </div>
       )}

@@ -58,7 +58,7 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
       {/* Banner */}
-      <div className="bg-[#0b1e36] text-white py-16 px-4 sm:px-6 lg:px-8 text-center relative overflow-hidden">
+      <div className="bg-[#11061f] text-white py-16 px-4 sm:px-6 lg:px-8 text-center relative overflow-hidden">
         <div className="relative z-10 max-w-3xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-sky-300 text-xs font-semibold backdrop-blur-md">
             <Clock className="w-3.5 h-3.5" />

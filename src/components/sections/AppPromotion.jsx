@@ -6,7 +6,7 @@ import { Check, Bus, Train, Plane } from 'lucide-react';
 
 export default function AppPromotion() {
   return (
-    <div className="w-full bg-[#EAE6F8] rounded-xl border border-purple-200/60 p-3 sm:p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3.5 shadow-xs">
+    <div className="w-full bg-[#EFF6FF] rounded-xl border border-blue-200/70 p-3 sm:p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3.5 shadow-xs">
       
       {/* Smartphone Mockup on Left */}
       <div className="flex-shrink-0 w-[110px] sm:w-[115px]">
@@ -18,21 +18,21 @@ export default function AppPromotion() {
             {/* Brand */}
             <div className="flex items-center gap-1">
               <BrandLogo size={14} />
-              <span className="text-[9.5px] font-black text-[#15162D]">Travel<span className="text-[#652BE8]">Go</span></span>
+              <span className="text-[9.5px] font-black text-[#0F172A]">Travel<span className="text-[#2563EB]">Go</span></span>
             </div>
 
             {/* Transport tabs */}
             <div className="grid grid-cols-3 gap-1 w-full mt-2">
-              <div className="bg-purple-50 rounded p-1 flex flex-col items-center">
-                <Bus className="w-2.5 h-2.5 text-[#652BE8]" />
+              <div className="bg-blue-50 rounded p-1 flex flex-col items-center">
+                <Bus className="w-2.5 h-2.5 text-[#2563EB]" />
                 <span className="text-[7.5px] font-bold text-gray-700 mt-0.2">Bus</span>
               </div>
-              <div className="bg-purple-50 rounded p-1 flex flex-col items-center">
-                <Train className="w-2.5 h-2.5 text-[#652BE8]" />
+              <div className="bg-blue-50 rounded p-1 flex flex-col items-center">
+                <Train className="w-2.5 h-2.5 text-[#2563EB]" />
                 <span className="text-[7.5px] font-bold text-gray-700 mt-0.2">Train</span>
               </div>
-              <div className="bg-purple-50 rounded p-1 flex flex-col items-center">
-                <Plane className="w-2.5 h-2.5 text-[#652BE8]" />
+              <div className="bg-blue-50 rounded p-1 flex flex-col items-center">
+                <Plane className="w-2.5 h-2.5 text-[#2563EB]" />
                 <span className="text-[7.5px] font-bold text-gray-700 mt-0.2">Flight</span>
               </div>
             </div>
@@ -46,8 +46,8 @@ export default function AppPromotion() {
         {/* Title & QR Code */}
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-sm sm:text-[15px] font-black text-[#15162D] leading-tight">
-              Get the <span className="text-[#652BE8]">TravelGo</span> App
+            <h3 className="text-sm sm:text-[15px] font-black text-[#0F172A] leading-tight">
+              Get the <span className="text-[#2563EB]">TravelGo</span> App
             </h3>
 
             {/* Checklist */}
@@ -56,27 +56,27 @@ export default function AppPromotion() {
                 <div className="w-3 h-3 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
                   <Check className="w-2 h-2 text-emerald-600 font-bold" />
                 </div>
-                <span className="text-[11px] font-semibold text-[#15162D]">Faster booking</span>
+                <span className="text-[11px] font-semibold text-[#0F172A]">Faster booking</span>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <div className="w-3 h-3 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
                   <Check className="w-2 h-2 text-emerald-600 font-bold" />
                 </div>
-                <span className="text-[11px] font-semibold text-[#15162D]">Real-time trip alerts</span>
+                <span className="text-[11px] font-semibold text-[#0F172A]">Real-time trip alerts</span>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <div className="w-3 h-3 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
                   <Check className="w-2 h-2 text-emerald-600 font-bold" />
                 </div>
-                <span className="text-[11px] font-semibold text-[#15162D]">Exclusive app-only deals</span>
+                <span className="text-[11px] font-semibold text-[#0F172A]">Exclusive app-only deals</span>
               </div>
             </div>
           </div>
 
           {/* QR Code */}
-          <div className="w-9 h-9 bg-white rounded-lg p-0.5 shadow-xs border border-purple-200/50 flex-shrink-0">
+          <div className="w-9 h-9 bg-white rounded-lg p-0.5 shadow-xs border border-blue-200/50 flex-shrink-0">
             <img 
               src="/images/qr_code_clean.png" 
               alt="Scan QR code" 

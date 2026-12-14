@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Search, Star, MapPin, Zap, Check, SlidersHorizontal, ShieldCheck, Wifi, Waves, Coffee, Sparkles } from 'lucide-react';
+import { Search, Star, MapPin, Zap, Check, SlidersHorizontal, ShieldCheck, Wifi, Waves, Coffee } from 'lucide-react';
 import { hotelsData, destinationsData } from '@/data/travelData';
 import { useBooking } from '@/context/BookingContext';
 
@@ -59,8 +59,9 @@ function HotelsContent() {
       {/* Header */}
       <div className="bg-[#0b1e36] text-white py-14 px-4 sm:px-6 lg:px-8 text-center relative overflow-hidden">
         <div className="relative z-10 max-w-3xl mx-auto space-y-2">
-          <span className="px-3 py-1 bg-white/10 text-sky-300 text-xs font-semibold rounded-full backdrop-blur-md inline-block">
-            ⚡ Real-Time Room Availability & Price Guarantee
+          <span className="px-3 py-1 bg-white/10 text-sky-300 text-xs font-semibold rounded-full backdrop-blur-md inline-flex items-center gap-1.5">
+            <Zap className="w-3.5 h-3.5" />
+            <span>Real-Time Room Availability & Price Guarantee</span>
           </span>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             Top Luxury Hotels & Resorts

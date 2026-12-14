@@ -2,14 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Tag, Copy, Check, Plane, Train, Bus, CreditCard, Sparkles, ArrowRight } from 'lucide-react';
+import { Tag, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useBooking } from '@/context/BookingContext';
 
 export default function OffersPage() {
-  const { addToast } = useBooking();
   const [filter, setFilter] = useState('all');
-  const [copiedCode, setCopiedCode] = useState(null);
 
   const deals = [
     {
@@ -54,38 +51,27 @@ export default function OffersPage() {
       code: 'CARD15',
       expiry: 'Weekend Only',
       badge: 'Bank Offer',
-      bgGradient: 'from-indigo-600 to-purple-800'
+      bgGradient: 'from-blue-600 to-indigo-800'
     }
   ];
-
-  const handleCopy = (code) => {
-    navigator.clipboard?.writeText(code);
-    setCopiedCode(code);
-    addToast?.({
-      title: `Coupon ${code} Copied!`,
-      message: 'Paste at checkout for instant discount.',
-      type: 'success'
-    });
-    setTimeout(() => setCopiedCode(null), 2500);
-  };
 
   const filteredDeals = filter === 'all' ? deals : deals.filter((d) => d.type === filter);
 
   return (
-    <div className="min-h-screen bg-[#F8F8FC] py-8 sm:py-12">
+    <div className="min-h-screen bg-[#F8FAFC] py-8 sm:py-12">
       <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-9">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-[#652BE8] text-xs font-bold mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-[#2563EB] text-xs font-bold mb-3">
             <Tag className="w-3.5 h-3.5" />
             <span>TravelGo Exclusive Deals</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#11152F] tracking-tight">
-            Popular Travel <span className="text-[#652BE8]">Offers</span>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0F172A] tracking-tight">
+            Popular Travel <span className="text-[#2563EB]">Offers</span>
           </h1>
-          <p className="text-sm sm:text-base text-[#60647A] mt-2">
+          <p className="text-sm sm:text-base text-[#64748B] mt-2">
             Save big on flights, trains, buses, and multi-modal combo journeys with verified partner promo codes.
           </p>
         </div>
@@ -104,7 +90,7 @@ export default function OffersPage() {
               onClick={() => setFilter(item.id)}
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 filter === item.id
-                  ? 'bg-[#652BE8] text-white shadow-md shadow-purple-600/30'
+                  ? 'bg-[#2563EB] text-white shadow-md shadow-blue-600/30'
                   : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
               }`}
             >
@@ -132,7 +118,7 @@ export default function OffersPage() {
                 <div className="absolute inset-0 bg-black/45 pointer-events-none" />
                 
                 <div className="relative z-10 flex items-center justify-between">
-                  <span className="text-[10px] font-bold bg-[#652BE8] text-white px-2.5 py-0.5 rounded-full shadow-xs">
+                  <span className="text-[10px] font-bold bg-[#2563EB] text-white px-2.5 py-0.5 rounded-full shadow-xs">
                     {deal.badge}
                   </span>
                   <span className="text-[10px] text-white/80 font-medium">{deal.expiry}</span>
@@ -151,18 +137,14 @@ export default function OffersPage() {
                   {deal.desc}
                 </p>
 
-                <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                  <button
-                    onClick={() => handleCopy(deal.code)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 text-[#652BE8] text-xs font-bold hover:bg-purple-100 transition-colors cursor-pointer"
-                  >
-                    <span>Code: {deal.code}</span>
-                    {copiedCode === deal.code ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
-                  </button>
+                <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]">
+                  <span className="text-[11px] font-semibold text-[#64748B]">
+                    {deal.category}
+                  </span>
 
                   <Link
-                    href="/#search"
-                    className="text-xs font-bold text-[#652BE8] hover:underline flex items-center gap-1"
+                    href={deal.type === 'bank' ? '/#search' : `/?mode=${deal.type}#search`}
+                    className="text-xs font-bold text-[#2563EB] hover:underline flex items-center gap-1"
                   >
                     <span>Book Now</span>
                     <ArrowRight className="w-3.5 h-3.5" />

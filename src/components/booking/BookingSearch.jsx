@@ -1,291 +1,120 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { 
-  Bus, 
-  Train, 
-  Plane, 
-  Network, 
-  MapPin, 
-  ArrowLeftRight, 
-  Calendar as CalendarIcon, 
-  User, 
-  Search, 
+import { useRouter } from 'next/navigation';
+import {
+  Bus,
+  Train,
+  Plane,
+  MapPin,
+  ArrowLeftRight,
+  Calendar as CalendarIcon,
+  User,
+  Search,
   X,
-  Clock,
   ShieldCheck,
   Zap,
-  Coffee,
-  Luggage,
-  Sparkles,
-  Check
+  Bot,
+  Check,
+  Star,
+  Armchair,
+  Utensils,
+  Gauge,
+  Award,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBooking } from '@/context/BookingContext';
+import { TRANSPORT_MODES, JOURNEY_DATES, RETURN_DATES } from '@/data/transportData';
+
+const TAG_ICONS = {
+  zap: Zap,
+  shield: ShieldCheck,
+  sparkles: Bot,
+  armchair: Armchair,
+  utensils: Utensils,
+  gauge: Gauge,
+  award: Award,
+};
 
 export default function BookingSearch() {
-  const { addToast } = useBooking();
+  const router = useRouter();
+  const { addToast, addBooking, formatPrice } = useBooking();
 
-  // Active transport mode: 'bus' | 'train' | 'flight'
   const [activeTab, setActiveTab] = useState('bus');
   const [swapped, setSwapped] = useState(false);
 
-  // Per-mode state and presets
-  const modeData = {
-    bus: {
-      fromDefault: 'Delhi (Kashmere Gate ISBT)',
-      toDefault: 'Mumbai (Borivali West)',
-      dateDefault: 'Fri, 14 Feb 2025',
-      passengerDefault: '1 Seat (AC Sleeper)',
-      passengerOptions: [
-        '1 Seat (AC Sleeper)',
-        '1 Seat (Single Lady Sleeper)',
-        '2 Seats (Upper Deck)',
-        '2 Seats (Semi-Sleeper)',
-        'Family (4 Pax - AC Volvo)'
-      ],
-      stations: [
-        { name: 'Delhi (Kashmere Gate ISBT)', subtitle: 'Major Hub Terminal', code: 'ISBT' },
-        { name: 'Delhi (Anand Vihar Hub)', subtitle: 'East Terminal', code: 'ANV' },
-        { name: 'Mumbai (Borivali West)', subtitle: 'Western Highway', code: 'BOR' },
-        { name: 'Mumbai (Dadar East)', subtitle: 'Central Hub', code: 'DDR' },
-        { name: 'Bengaluru (Majestic Terminal)', subtitle: 'City Hub', code: 'MAJ' },
-        { name: 'Jaipur (Sindhi Camp)', subtitle: 'Interstate Stand', code: 'JPR' },
-        { name: 'Goa (Panaji Bus Stand)', subtitle: 'Kadamba Terminal', code: 'GOA' },
-      ],
-      results: [
-        {
-          id: 'B1',
-          name: 'Zingbus Electric Multi-Axle',
-          tag: '⚡ 100% Electric & Silent',
-          tagColor: 'bg-emerald-100 text-emerald-700',
-          depart: '06:30 AM',
-          arrive: '01:45 PM',
-          duration: '7h 15m',
-          rating: '4.9',
-          reviews: '2.4k',
-          seatsLeft: '9 Sleepers Left',
-          price: '$34',
-          amenities: ['Live GPS', 'Water Bottle', 'USB Port', 'Blanket'],
-          badge: 'Top Rated Bus'
-        },
-        {
-          id: 'B2',
-          name: 'IntrCity SmartBus Lounge',
-          tag: '🛡️ Safe & Sanitized',
-          tagColor: 'bg-purple-100 text-purple-700',
-          depart: '09:00 PM',
-          arrive: '06:00 AM',
-          duration: '9h 00m',
-          rating: '4.8',
-          reviews: '1.8k',
-          seatsLeft: '14 Seats Left',
-          price: '$28',
-          amenities: ['Boarding Lounge', 'CCTV', 'Emergency SOS'],
-          badge: 'Overnight Sleeper'
-        },
-        {
-          id: 'B3',
-          name: 'Orange Luxury Multi-Axle Volvo',
-          tag: '🛋️ 2+1 Luxury Sleeper',
-          tagColor: 'bg-amber-100 text-amber-800',
-          depart: '10:30 PM',
-          arrive: '07:45 AM',
-          duration: '9h 15m',
-          rating: '4.7',
-          reviews: '950',
-          seatsLeft: '5 Sleepers Left',
-          price: '$39',
-          amenities: ['Individual Screen', 'Snacks', 'WiFi'],
-          badge: 'Premium Comfort'
-        }
-      ]
-    },
-    train: {
-      fromDefault: 'New Delhi (NDLS)',
-      toDefault: 'Mumbai Central (MMCT)',
-      dateDefault: 'Fri, 14 Feb 2025',
-      passengerDefault: '1 Adult (3rd AC - 3A)',
-      passengerOptions: [
-        '1 Adult (3rd AC - 3A)',
-        '1 Adult (2nd AC - 2A)',
-        '1 Adult (1st AC Executive - 1A)',
-        '1 Adult (Sleeper Class - SL)',
-        '2 Adults (Tatkal Quota)',
-        'Senior Citizen (Lower Berth)'
-      ],
-      stations: [
-        { name: 'New Delhi (NDLS)', subtitle: 'Main Northern Terminal', code: 'NDLS' },
-        { name: 'Hazrat Nizamuddin (NZM)', subtitle: 'Express Junction', code: 'NZM' },
-        { name: 'Mumbai Central (MMCT)', subtitle: 'Western Railway', code: 'MMCT' },
-        { name: 'Bandra Terminus (BDTS)', subtitle: 'Suburban Terminal', code: 'BDTS' },
-        { name: 'Chhatrapati Shivaji Maharaj (CSMT)', subtitle: 'Central Hub', code: 'CSMT' },
-        { name: 'Howrah Junction (HWH)', subtitle: 'Eastern Hub', code: 'HWH' },
-        { name: 'KSR Bengaluru (SBC)', subtitle: 'South Western', code: 'SBC' },
-      ],
-      results: [
-        {
-          id: 'T1',
-          name: '12952 Mumbai Rajdhani Express',
-          tag: '⚡ High Speed Priority',
-          tagColor: 'bg-blue-100 text-blue-700',
-          depart: '04:55 PM',
-          arrive: '08:35 AM',
-          duration: '15h 40m',
-          rating: '4.9',
-          reviews: '5.2k',
-          seatsLeft: 'CURR_AVBL-32',
-          price: '$44',
-          amenities: ['Catering Included', 'Clean Linen', 'Punctual (98%)'],
-          badge: 'Fastest Train'
-        },
-        {
-          id: 'T2',
-          name: '12954 August Kranti Tejas Rajdhani',
-          tag: '🚆 Smart Tejas Coaches',
-          tagColor: 'bg-emerald-100 text-emerald-700',
-          depart: '05:15 PM',
-          arrive: '10:05 AM',
-          duration: '16h 50m',
-          rating: '4.8',
-          reviews: '3.9k',
-          seatsLeft: 'AVAILABLE-18',
-          price: '$38',
-          amenities: ['Automatic Doors', 'Bio-Vacuum Toilets', 'Meals'],
-          badge: 'Tejas Smart'
-        },
-        {
-          id: 'T3',
-          name: '12908 Maharashtra Sampark Kranti',
-          tag: '🏷️ Best Value Express',
-          tagColor: 'bg-amber-100 text-amber-800',
-          depart: '07:10 AM',
-          arrive: '04:35 AM',
-          duration: '21h 25m',
-          rating: '4.6',
-          reviews: '2.1k',
-          seatsLeft: 'RAC-14',
-          price: '$22',
-          amenities: ['Pantry Car', 'E-Catering', 'Charging Ports'],
-          badge: 'Superfast'
-        }
-      ]
-    },
-    flight: {
-      fromDefault: 'New Delhi (DEL)',
-      toDefault: 'Mumbai (BOM)',
-      dateDefault: 'Fri, 14 Feb 2025',
-      passengerDefault: '1 Adult (Economy Class)',
-      passengerOptions: [
-        '1 Adult (Economy)',
-        '1 Adult (Premium Economy)',
-        '1 Adult (Business Class)',
-        '2 Adults, 1 Child (Economy)',
-        'Family (4 Pax - Flexi)'
-      ],
-      stations: [
-        { name: 'New Delhi (DEL)', subtitle: 'Indira Gandhi Intl (T3/T2)', code: 'DEL' },
-        { name: 'Mumbai (BOM)', subtitle: 'Chhatrapati Shivaji Intl (T2/T1)', code: 'BOM' },
-        { name: 'Bengaluru (BLR)', subtitle: 'Kempegowda Intl', code: 'BLR' },
-        { name: 'Goa (GOI)', subtitle: 'Dabolim / Mopa Airport', code: 'GOI' },
-        { name: 'Kolkata (CCU)', subtitle: 'Netaji Subhash Chandra Intl', code: 'CCU' },
-        { name: 'Dubai (DXB)', subtitle: 'Dubai International (DXB)', code: 'DXB' },
-      ],
-      results: [
-        {
-          id: 'F1',
-          name: 'IndiGo 6E-204 (Airbus A321neo)',
-          tag: '✈️ Non-Stop (On-Time 96%)',
-          tagColor: 'bg-blue-100 text-blue-700',
-          depart: '08:15 AM',
-          arrive: '10:30 AM',
-          duration: '2h 15m',
-          rating: '4.8',
-          reviews: '12.4k',
-          seatsLeft: '4 Seats Left at $78',
-          price: '$78',
-          amenities: ['15 kg Checked Baggage', '7 kg Cabin', 'Terminal 3 -> 2'],
-          badge: 'Most Popular'
-        },
-        {
-          id: 'F2',
-          name: 'Air India AI-805 (Boeing 787 Dreamliner)',
-          tag: '🍽️ Free Hot Meal & Beverage',
-          tagColor: 'bg-red-100 text-red-700',
-          depart: '02:00 PM',
-          arrive: '04:15 PM',
-          duration: '2h 15m',
-          rating: '4.7',
-          reviews: '8.1k',
-          seatsLeft: '11 Seats Left',
-          price: '$89',
-          amenities: ['Widebody Comfort', 'Complimentary Meal', '25 kg Baggage'],
-          badge: 'Full Service'
-        },
-        {
-          id: 'F3',
-          name: 'Vistara UK-995 (Airbus A320neo)',
-          tag: '✨ Premium Flying Experience',
-          tagColor: 'bg-purple-100 text-purple-700',
-          depart: '07:00 PM',
-          arrive: '09:15 PM',
-          duration: '2h 15m',
-          rating: '4.9',
-          reviews: '9.3k',
-          seatsLeft: '6 Seats Left',
-          price: '$94',
-          amenities: ['Starbuck Coffee', 'In-Flight Streaming', 'Priority Check-in'],
-          badge: 'Best Rated'
-        }
-      ]
-    }
-  };
-
-  // State initialized with active mode defaults
-  const [fromCity, setFromCity] = useState(modeData.bus.fromDefault);
-  const [toCity, setToCity] = useState(modeData.bus.toDefault);
-  const [journeyDate, setJourneyDate] = useState('Fri, 14 Feb 2025');
+  const [fromCity, setFromCity] = useState(TRANSPORT_MODES.bus.fromDefault);
+  const [toCity, setToCity] = useState(TRANSPORT_MODES.bus.toDefault);
+  const [journeyDate, setJourneyDate] = useState(TRANSPORT_MODES.bus.dateDefault);
   const [returnDate, setReturnDate] = useState('');
-  const [passengers, setPassengers] = useState(modeData.bus.passengerDefault);
+  const [passengers, setPassengers] = useState(TRANSPORT_MODES.bus.passengerDefault);
 
-  // Dropdown / Popover states
   const [fromOpen, setFromOpen] = useState(false);
   const [toOpen, setToOpen] = useState(false);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [returnPickerOpen, setReturnPickerOpen] = useState(false);
   const [passengerOpen, setPassengerOpen] = useState(false);
 
-  // Multi-modal modal state
-  const [multiModalOpen, setMultiModalOpen] = useState(false);
-
-  // Search results preview state
   const [searching, setSearching] = useState(false);
   const [resultsModalOpen, setResultsModalOpen] = useState(false);
 
-  // Handle mode tab change in REAL TIME
-  const handleModeSwitch = (newMode) => {
-    setActiveTab(newMode);
-    const data = modeData[newMode];
-    setFromCity(data.fromDefault);
-    setToCity(data.toDefault);
-    setPassengers(data.passengerDefault);
-    
-    // Close any open popovers
+  const closeAllPopovers = () => {
     setFromOpen(false);
     setToOpen(false);
     setDatePickerOpen(false);
     setReturnPickerOpen(false);
     setPassengerOpen(false);
-
-    addToast?.({
-      title: `Switched to ${newMode.toUpperCase()} Mode`,
-      message: `Updated stations, routes, and live seat class options.`,
-      type: 'info'
-    });
   };
 
-  // Swap From & To with smooth rotation
+  const applyMode = (newMode, silent = false) => {
+    if (newMode === 'multimodal') {
+      router.push('/ai-planner');
+      return;
+    }
+    const data = TRANSPORT_MODES[newMode];
+    if (!data) return;
+
+    setActiveTab(newMode);
+    setFromCity(data.fromDefault);
+    setToCity(data.toDefault);
+    setPassengers(data.passengerDefault);
+    closeAllPopovers();
+
+    if (!silent) {
+      addToast?.({
+        title: `Switched to ${data.label} Mode`,
+        message: 'Updated terminals, routes, and available fare classes.',
+        type: 'info',
+      });
+    }
+  };
+
+  // Sync mode when arriving via Navbar (?mode=bus|train|flight|multimodal) or custom event
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get('mode');
+      if (mode) {
+        applyMode(mode, true);
+      }
+    };
+
+    const handleCustomMode = (e) => {
+      if (e.detail?.mode) {
+        applyMode(e.detail.mode, false);
+      }
+    };
+
+    syncFromUrl();
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('travelgo:setMode', handleCustomMode);
+    return () => {
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('travelgo:setMode', handleCustomMode);
+    };
+  }, []);
+
   const handleSwap = () => {
     setSwapped((prev) => !prev);
     const temp = fromCity;
@@ -293,14 +122,13 @@ export default function BookingSearch() {
     setToCity(temp);
   };
 
-  // Search validation & action
   const handleSearch = (e) => {
     e.preventDefault();
     if (!fromCity.trim() || !toCity.trim()) {
       addToast?.({
         title: 'Missing Route',
-        message: 'Please choose both origin and destination.',
-        type: 'error'
+        message: 'Please select both origin and destination.',
+        type: 'error',
       });
       return;
     }
@@ -308,7 +136,7 @@ export default function BookingSearch() {
       addToast?.({
         title: 'Same Origin & Destination',
         message: 'Origin and destination cannot be identical.',
-        type: 'error'
+        type: 'error',
       });
       return;
     }
@@ -317,13 +145,29 @@ export default function BookingSearch() {
     setTimeout(() => {
       setSearching(false);
       setResultsModalOpen(true);
-      addToast?.({
-        title: `Real-Time ${activeTab.toUpperCase()} Options Found!`,
-        message: `Displaying live operator schedules for ${fromCity.split(' ')[0]} → ${toCity.split(' ')[0]}.`,
-        type: 'success'
-      });
-    }, 400);
+    }, 350);
   };
+
+  const handleSelectSeat = (item) => {
+    const modeLabel = TRANSPORT_MODES[activeTab].label;
+    addBooking?.({
+      title: item.name,
+      service: item.name,
+      mode: modeLabel,
+      type: activeTab,
+      from: fromCity,
+      to: toCity,
+      destination: toCity,
+      date: journeyDate,
+      time: item.depart,
+      seat: passengers,
+      totalPriceINR: item.priceINR,
+      price: formatPrice ? formatPrice(item.priceINR) : `₹${item.priceINR}`,
+    });
+    setResultsModalOpen(false);
+  };
+
+  const currentModeInfo = TRANSPORT_MODES[activeTab];
 
   const tabs = [
     { id: 'bus', label: 'Bus', icon: <Bus className="w-4 h-4" /> },
@@ -331,35 +175,29 @@ export default function BookingSearch() {
     { id: 'flight', label: 'Flight', icon: <Plane className="w-4 h-4" /> },
   ];
 
-  const currentModeInfo = modeData[activeTab];
-
   return (
-    <div id="search" className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 relative z-30 -mt-20 sm:-mt-24">
-      
-      {/* Booking Search Card */}
-      <div className="bg-white rounded-2xl sm:rounded-[26px] shadow-[0_12px_40px_rgba(20,10,60,0.12)] border border-purple-100/80 p-4 sm:p-5 backdrop-blur-sm">
-        
-        {/* Top Row: Transport Tabs & Multi-Modal Trip */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 mb-3.5 border-b border-gray-100">
-          
-          {/* Transport mode selector tabs with Framer Motion layoutId */}
-          <div className="inline-flex items-center bg-[#F4F2FC] p-1.5 rounded-full self-start relative">
+    <div id="search" className="relative z-20 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 -mt-12 sm:-mt-24">
+      <div className="bg-white rounded-2xl shadow-[0_14px_38px_rgba(15,23,42,0.08)] border border-[#E2E8F0] p-3 sm:p-5">
+
+        {/* Top Row: Transport Tabs & Plan with AI */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pb-3 mb-3 sm:pb-3.5 sm:mb-3.5 border-b border-[#E2E8F0]">
+          <div className="inline-flex items-center bg-[#EFF6FF] p-1 sm:p-1.5 rounded-full w-full sm:w-auto justify-between sm:justify-start relative">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => handleModeSwitch(tab.id)}
-                  className={`relative flex items-center gap-2 px-5 sm:px-6 py-2 rounded-full text-xs sm:text-[13px] font-bold transition-colors duration-200 z-10 cursor-pointer ${
-                    isActive ? 'text-white' : 'text-[#11152F] hover:text-[#652BE8]'
+                  onClick={() => applyMode(tab.id)}
+                  className={`relative flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2 rounded-full text-xs sm:text-[13px] font-bold transition-colors duration-200 z-10 cursor-pointer ${
+                    isActive ? 'text-white' : 'text-[#0F172A] hover:text-[#2563EB]'
                   }`}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="activeTabBadge"
                       transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                      className="absolute inset-0 bg-[#652BE8] rounded-full shadow-md shadow-purple-600/30 z-[-1]"
+                      className="absolute inset-0 bg-[#2563EB] rounded-full shadow-md shadow-blue-600/30 z-[-1]"
                     />
                   )}
                   {tab.icon}
@@ -369,68 +207,51 @@ export default function BookingSearch() {
             })}
           </div>
 
-          {/* Right Side: Plan with AI CTA & Multi-Modal Trip Button with Beta badge */}
-          <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="hidden sm:flex items-center gap-2 self-start sm:self-auto">
             <Link
               href="/ai-planner"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-[#652BE8] bg-[#F3EEFF] hover:bg-[#EAE2FC] px-3 py-1.5 rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] px-3 py-1.5 rounded-xl transition-colors cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#652BE8]" />
+              <Bot className="w-3.5 h-3.5 text-[#2563EB]" />
               <span>Plan with AI</span>
             </Link>
-
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              type="button"
-              onClick={() => setMultiModalOpen(true)}
-              className="flex items-center gap-2 text-xs sm:text-[13px] font-bold text-[#15162D] hover:text-[#652BE8] px-3 py-1.5 rounded-xl hover:bg-[#F3EEFF] transition-colors cursor-pointer"
-            >
-              <Network className="w-4 h-4 text-[#652BE8]" />
-              <span>Multi-Modal Trip</span>
-              <span className="text-[10px] font-bold text-[#652BE8] bg-[#EDE8FC] px-2 py-0.5 rounded-full">
-                Beta
-              </span>
-            </motion.button>
           </div>
         </div>
 
-        {/* Search Fields Row - Clean Responsive Flex Layout Ensuring All Items Fit in One Line on Desktop */}
+        {/* Search Fields Row */}
         <form onSubmit={handleSearch} className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2 sm:gap-2.5">
-          
+
           {/* Field 1: From */}
           <div className="flex-[1.25] min-w-0 relative">
-            <div 
+            <div
               onClick={() => {
-                setFromOpen(!fromOpen);
-                setToOpen(false);
-                setDatePickerOpen(false);
-                setPassengerOpen(false);
+                const next = !fromOpen;
+                closeAllPopovers();
+                setFromOpen(next);
               }}
-              className="px-3 py-2 bg-gray-50/80 hover:bg-gray-50 border border-gray-200/90 rounded-xl cursor-pointer transition-colors"
+              className="px-3 py-2 bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] hover:border-blue-300 rounded-xl cursor-pointer transition-colors"
             >
-              <span className="text-[10px] text-[#60647A] font-semibold block leading-tight">
-                From ({activeTab === 'flight' ? 'Airport' : activeTab === 'train' ? 'Station' : 'Boarding'})
+              <span className="text-[10px] text-[#64748B] font-semibold block leading-tight">
+                {currentModeInfo.fromLabel}
               </span>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                <span className="text-[13px] font-bold text-[#11152F] truncate">{fromCity}</span>
+                <MapPin className="w-3.5 h-3.5 text-[#2563EB] flex-shrink-0" />
+                <span className="text-[13px] font-bold text-[#0F172A] truncate">{fromCity}</span>
               </div>
             </div>
 
-            {/* From Dropdown with dynamic stations */}
             <AnimatePresence>
               {fromOpen && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 6, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.98 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute top-full left-0 w-64 bg-white rounded-xl shadow-xl border border-gray-100 py-1.5 mt-1 z-50 max-h-60 overflow-y-auto"
+                  className="absolute top-full left-0 w-full sm:w-72 bg-white rounded-xl shadow-xl border border-[#E2E8F0] py-1.5 mt-1 z-50 max-h-60 overflow-y-auto"
                   onMouseLeave={() => setFromOpen(false)}
                 >
-                  <div className="px-3 pb-1 text-[10px] font-bold text-gray-400 uppercase">
-                    Select {activeTab.toUpperCase()} Origin
+                  <div className="px-3 pb-1 text-[10px] font-bold text-[#64748B] uppercase">
+                    Select {currentModeInfo.label} Origin
                   </div>
                   {currentModeInfo.stations.map((s) => (
                     <button
@@ -440,13 +261,13 @@ export default function BookingSearch() {
                         setFromCity(s.name);
                         setFromOpen(false);
                       }}
-                      className="w-full text-left px-3 py-1.5 text-xs font-semibold text-[#11152F] hover:bg-purple-50 hover:text-[#652BE8] flex items-center justify-between"
+                      className="w-full text-left px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-blue-50 hover:text-[#2563EB] flex items-center justify-between cursor-pointer"
                     >
                       <div className="min-w-0 pr-2">
                         <span className="block truncate">{s.name}</span>
-                        <span className="text-[9px] text-gray-400 font-normal block">{s.subtitle}</span>
+                        <span className="text-[9.5px] text-[#64748B] font-normal block">{s.subtitle}</span>
                       </div>
-                      <span className="text-[10px] bg-purple-50 text-[#652BE8] font-mono px-1.5 py-0.2 rounded font-bold">{s.code}</span>
+                      <span className="text-[10px] bg-blue-50 text-[#2563EB] font-mono px-1.5 py-0.5 rounded font-bold">{s.code}</span>
                     </button>
                   ))}
                 </motion.div>
@@ -455,16 +276,16 @@ export default function BookingSearch() {
           </div>
 
           {/* Swap Button */}
-          <div className="flex items-center justify-center self-center z-10">
+          <div className="flex items-center justify-center -my-1.5 lg:my-0 lg:-mx-1.5 z-10 flex-shrink-0">
             <motion.button
               type="button"
               onClick={handleSwap}
               animate={{ rotate: swapped ? 180 : 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-              whileHover={{ scale: 1.15 }}
+              whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              className="w-7.5 h-7.5 rounded-full bg-white border border-gray-200 shadow-xs flex items-center justify-center text-gray-500 hover:text-[#652BE8] hover:border-[#652BE8] transition-colors cursor-pointer"
-              title="Swap Origin & Destination"
+              aria-label="Swap origin and destination"
+              className="w-7 h-7 rounded-full bg-white border border-[#E2E8F0] shadow-xs flex items-center justify-center text-[#64748B] hover:text-[#2563EB] hover:border-blue-300 cursor-pointer"
             >
               <ArrowLeftRight className="w-3.5 h-3.5" />
             </motion.button>
@@ -472,37 +293,35 @@ export default function BookingSearch() {
 
           {/* Field 2: To */}
           <div className="flex-[1.25] min-w-0 relative">
-            <div 
+            <div
               onClick={() => {
-                setToOpen(!toOpen);
-                setFromOpen(false);
-                setDatePickerOpen(false);
-                setPassengerOpen(false);
+                const next = !toOpen;
+                closeAllPopovers();
+                setToOpen(next);
               }}
-              className="px-3 py-2 bg-gray-50/80 hover:bg-gray-50 border border-gray-200/90 rounded-xl cursor-pointer transition-colors"
+              className="px-3 py-2 bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] hover:border-blue-300 rounded-xl cursor-pointer transition-colors"
             >
-              <span className="text-[10px] text-[#60647A] font-semibold block leading-tight">
-                To ({activeTab === 'flight' ? 'Airport' : activeTab === 'train' ? 'Station' : 'Drop-off'})
+              <span className="text-[10px] text-[#64748B] font-semibold block leading-tight">
+                {currentModeInfo.toLabel}
               </span>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                <span className="text-[13px] font-bold text-[#11152F] truncate">{toCity}</span>
+                <MapPin className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span className="text-[13px] font-bold text-[#0F172A] truncate">{toCity}</span>
               </div>
             </div>
 
-            {/* To Dropdown with dynamic stations */}
             <AnimatePresence>
               {toOpen && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 6, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.98 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute top-full left-0 w-64 bg-white rounded-xl shadow-xl border border-gray-100 py-1.5 mt-1 z-50 max-h-60 overflow-y-auto"
+                  className="absolute top-full left-0 w-full sm:w-72 bg-white rounded-xl shadow-xl border border-[#E2E8F0] py-1.5 mt-1 z-50 max-h-60 overflow-y-auto"
                   onMouseLeave={() => setToOpen(false)}
                 >
-                  <div className="px-3 pb-1 text-[10px] font-bold text-gray-400 uppercase">
-                    Select {activeTab.toUpperCase()} Destination
+                  <div className="px-3 pb-1 text-[10px] font-bold text-[#64748B] uppercase">
+                    Select {currentModeInfo.label} Destination
                   </div>
                   {currentModeInfo.stations.map((s) => (
                     <button
@@ -512,13 +331,13 @@ export default function BookingSearch() {
                         setToCity(s.name);
                         setToOpen(false);
                       }}
-                      className="w-full text-left px-3 py-1.5 text-xs font-semibold text-[#11152F] hover:bg-purple-50 hover:text-[#652BE8] flex items-center justify-between"
+                      className="w-full text-left px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-blue-50 hover:text-[#2563EB] flex items-center justify-between cursor-pointer"
                     >
                       <div className="min-w-0 pr-2">
                         <span className="block truncate">{s.name}</span>
-                        <span className="text-[9px] text-gray-400 font-normal block">{s.subtitle}</span>
+                        <span className="text-[9.5px] text-[#64748B] font-normal block">{s.subtitle}</span>
                       </div>
-                      <span className="text-[10px] bg-purple-50 text-[#652BE8] font-mono px-1.5 py-0.2 rounded font-bold">{s.code}</span>
+                      <span className="text-[10px] bg-blue-50 text-[#2563EB] font-mono px-1.5 py-0.5 rounded font-bold">{s.code}</span>
                     </button>
                   ))}
                 </motion.div>
@@ -526,39 +345,38 @@ export default function BookingSearch() {
             </AnimatePresence>
           </div>
 
+          {/* Field 3 & 4: Journey Date + Return Date side-by-side on mobile */}
+          <div className="grid grid-cols-2 gap-2 lg:contents">
           {/* Field 3: Journey Date */}
           <div className="flex-1 min-w-0 relative">
-            <div 
+            <div
               onClick={() => {
-                setDatePickerOpen(!datePickerOpen);
-                setFromOpen(false);
-                setToOpen(false);
-                setReturnPickerOpen(false);
-                setPassengerOpen(false);
+                const next = !datePickerOpen;
+                closeAllPopovers();
+                setDatePickerOpen(next);
               }}
-              className="px-3 py-2 bg-gray-50/80 hover:bg-gray-50 border border-gray-200/90 rounded-xl cursor-pointer transition-colors"
+              className="px-3 py-2 bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] hover:border-blue-300 rounded-xl cursor-pointer transition-colors"
             >
-              <span className="text-[10px] text-[#60647A] font-semibold block leading-tight">Journey Date</span>
+              <span className="text-[10px] text-[#64748B] font-semibold block leading-tight">Journey Date</span>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <CalendarIcon className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                <span className="text-[12.5px] font-bold text-[#11152F] truncate">{journeyDate}</span>
+                <CalendarIcon className="w-3.5 h-3.5 text-[#64748B] flex-shrink-0" />
+                <span className="text-[12.5px] font-bold text-[#0F172A] truncate">{journeyDate}</span>
               </div>
             </div>
 
-            {/* Date Picker */}
             <AnimatePresence>
               {datePickerOpen && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 6, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.98 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute top-full left-0 w-56 bg-white rounded-xl shadow-xl border border-gray-100 p-2 mt-1 z-50"
+                  className="absolute top-full left-0 w-56 bg-white rounded-xl shadow-xl border border-[#E2E8F0] p-2 mt-1 z-50"
                   onMouseLeave={() => setDatePickerOpen(false)}
                 >
-                  <div className="text-[11px] font-bold text-gray-900 mb-1.5">Select Departure Date</div>
+                  <div className="text-[11px] font-bold text-[#0F172A] mb-1.5 px-1">Select Departure Date</div>
                   <div className="grid grid-cols-1 gap-1 text-xs">
-                    {['Fri, 14 Feb 2025', 'Sat, 15 Feb 2025', 'Sun, 16 Feb 2025', 'Mon, 17 Feb 2025', 'Fri, 21 Feb 2025'].map((d) => (
+                    {JOURNEY_DATES.map((d) => (
                       <button
                         key={d}
                         type="button"
@@ -566,9 +384,12 @@ export default function BookingSearch() {
                           setJourneyDate(d);
                           setDatePickerOpen(false);
                         }}
-                        className="p-1.5 rounded-lg text-left font-semibold text-gray-700 hover:bg-purple-50 hover:text-[#652BE8]"
+                        className={`p-1.5 rounded-lg text-left font-semibold cursor-pointer flex items-center justify-between ${
+                          journeyDate === d ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-blue-50 hover:text-[#2563EB]'
+                        }`}
                       >
-                        {d}
+                        <span>{d}</span>
+                        {journeyDate === d && <Check className="w-3 h-3" />}
                       </button>
                     ))}
                   </div>
@@ -577,52 +398,48 @@ export default function BookingSearch() {
             </AnimatePresence>
           </div>
 
-          {/* Field 4: Return (Optional) */}
-          <div className="flex-[0.9] min-w-0 relative">
-            <div 
+          {/* Field 4: Return Date (Optional) */}
+          <div className="flex-1 min-w-0 relative">
+            <div
               onClick={() => {
-                setReturnPickerOpen(!returnPickerOpen);
-                setDatePickerOpen(false);
-                setFromOpen(false);
-                setToOpen(false);
-                setPassengerOpen(false);
+                const next = !returnPickerOpen;
+                closeAllPopovers();
+                setReturnPickerOpen(next);
               }}
-              className="px-3 py-2 bg-gray-50/80 hover:bg-gray-50 border border-gray-200/90 rounded-xl cursor-pointer transition-colors"
+              className="px-3 py-2 bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] hover:border-blue-300 rounded-xl cursor-pointer transition-colors"
             >
-              <span className="text-[10px] text-[#60647A] font-semibold block leading-tight truncate">Return (Optional)</span>
+              <span className="text-[10px] text-[#64748B] font-semibold block leading-tight">Return (Optional)</span>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <CalendarIcon className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                <span className={`text-[12px] truncate ${returnDate ? 'text-[#11152F] font-bold' : 'text-gray-400'}`}>
+                <CalendarIcon className="w-3.5 h-3.5 text-[#64748B] flex-shrink-0" />
+                <span className={`text-[12.5px] font-bold truncate ${returnDate ? 'text-[#0F172A]' : 'text-[#64748B] font-medium'}`}>
                   {returnDate || 'Add Return'}
                 </span>
               </div>
             </div>
 
-            {/* Return Picker */}
             <AnimatePresence>
               {returnPickerOpen && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 6, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.98 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute top-full left-0 w-52 bg-white rounded-xl shadow-xl border border-gray-100 p-2 mt-1 z-50"
+                  className="absolute top-full right-0 w-[calc(100vw-48px)] sm:w-56 max-w-[240px] bg-white rounded-xl shadow-xl border border-[#E2E8F0] p-2 mt-1 z-50"
                   onMouseLeave={() => setReturnPickerOpen(false)}
                 >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[11px] font-bold text-gray-900">Return Date</span>
-                    {returnDate && (
-                      <button 
-                        type="button" 
-                        onClick={() => { setReturnDate(''); setReturnPickerOpen(false); }}
-                        className="text-[9px] text-red-500 hover:underline cursor-pointer"
-                      >
-                        Clear
-                      </button>
-                    )}
-                  </div>
-                  <div className="space-y-1 text-xs">
-                    {['Sun, 16 Feb 2025', 'Mon, 17 Feb 2025', 'Fri, 21 Feb 2025', 'Sun, 23 Feb 2025'].map((d) => (
+                  <div className="text-[11px] font-bold text-[#0F172A] mb-1.5 px-1">Select Return Date</div>
+                  <div className="grid grid-cols-1 gap-1 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReturnDate('');
+                        setReturnPickerOpen(false);
+                      }}
+                      className="p-1.5 rounded-lg text-left font-medium text-[#64748B] hover:bg-slate-50 cursor-pointer"
+                    >
+                      One-Way Only
+                    </button>
+                    {RETURN_DATES.map((d) => (
                       <button
                         key={d}
                         type="button"
@@ -630,9 +447,12 @@ export default function BookingSearch() {
                           setReturnDate(d);
                           setReturnPickerOpen(false);
                         }}
-                        className="w-full p-1.5 rounded-lg text-left font-semibold text-gray-700 hover:bg-purple-50 hover:text-[#652BE8]"
+                        className={`p-1.5 rounded-lg text-left font-semibold cursor-pointer flex items-center justify-between ${
+                          returnDate === d ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-blue-50 hover:text-[#2563EB]'
+                        }`}
                       >
-                        {d}
+                        <span>{d}</span>
+                        {returnDate === d && <Check className="w-3 h-3" />}
                       </button>
                     ))}
                   </div>
@@ -640,41 +460,39 @@ export default function BookingSearch() {
               )}
             </AnimatePresence>
           </div>
+          </div>
 
           {/* Field 5: Passengers / Class */}
-          <div className="flex-[1.1] min-w-0 relative">
-            <div 
+          <div className="flex-1 min-w-0 relative">
+            <div
               onClick={() => {
-                setPassengerOpen(!passengerOpen);
-                setFromOpen(false);
-                setToOpen(false);
-                setDatePickerOpen(false);
-                setReturnPickerOpen(false);
+                const next = !passengerOpen;
+                closeAllPopovers();
+                setPassengerOpen(next);
               }}
-              className="px-3 py-2 bg-gray-50/80 hover:bg-gray-50 border border-gray-200/90 rounded-xl cursor-pointer transition-colors"
+              className="px-3 py-2 bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] hover:border-blue-300 rounded-xl cursor-pointer transition-colors"
             >
-              <span className="text-[10px] text-[#60647A] font-semibold block leading-tight">
-                {activeTab === 'flight' ? 'Pax & Class' : activeTab === 'train' ? 'Berth & Quota' : 'Passengers'}
+              <span className="text-[10px] text-[#64748B] font-semibold block leading-tight">
+                {currentModeInfo.paxLabel}
               </span>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <User className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                <span className="text-[12.5px] font-bold text-[#11152F] truncate">{passengers}</span>
+                <User className="w-3.5 h-3.5 text-[#64748B] flex-shrink-0" />
+                <span className="text-[12.5px] font-bold text-[#0F172A] truncate">{passengers}</span>
               </div>
             </div>
 
-            {/* Dynamic Passenger Selector tailored per mode */}
             <AnimatePresence>
               {passengerOpen && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 6, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.98 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute top-full right-0 w-56 bg-white rounded-xl shadow-xl border border-gray-100 p-2 mt-1 z-50"
+                  className="absolute top-full right-0 w-60 bg-white rounded-xl shadow-xl border border-[#E2E8F0] p-2 mt-1 z-50"
                   onMouseLeave={() => setPassengerOpen(false)}
                 >
-                  <div className="text-[11px] font-bold text-gray-900 mb-1.5">
-                    Select {activeTab.toUpperCase()} Travel Class
+                  <div className="text-[11px] font-bold text-[#0F172A] mb-1.5 px-1">
+                    Select {currentModeInfo.label} Class
                   </div>
                   <div className="space-y-1">
                     {currentModeInfo.passengerOptions.map((p) => (
@@ -685,12 +503,12 @@ export default function BookingSearch() {
                           setPassengers(p);
                           setPassengerOpen(false);
                         }}
-                        className={`w-full text-left px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center justify-between ${
-                          passengers === p ? 'bg-purple-100/70 text-[#652BE8]' : 'text-gray-700 hover:bg-purple-50 hover:text-[#652BE8]'
+                        className={`w-full text-left px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center justify-between cursor-pointer ${
+                          passengers === p ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-blue-50 hover:text-[#2563EB]'
                         }`}
                       >
                         <span className="truncate">{p}</span>
-                        {passengers === p && <Check className="w-3 h-3 text-[#652BE8] flex-shrink-0" />}
+                        {passengers === p && <Check className="w-3 h-3 text-[#2563EB] flex-shrink-0" />}
                       </button>
                     ))}
                   </div>
@@ -699,14 +517,14 @@ export default function BookingSearch() {
             </AnimatePresence>
           </div>
 
-          {/* Search Tickets Button - Cleanly integrated without wrapping */}
+          {/* Search Tickets Button */}
           <div className="flex-shrink-0">
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               type="submit"
               disabled={searching}
-              className="w-full lg:w-auto h-full py-2.5 px-5 rounded-xl bg-[#652BE8] hover:bg-[#5320c7] active:scale-[0.98] transition-all duration-150 text-white font-bold text-xs sm:text-[13.5px] flex items-center justify-center gap-2 shadow-md shadow-purple-600/25 cursor-pointer disabled:opacity-75 whitespace-nowrap"
+              className="w-full lg:w-auto h-full py-2.5 px-5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] transition-all duration-150 text-white font-bold text-xs sm:text-[13.5px] flex items-center justify-center gap-2 shadow-md shadow-blue-600/25 cursor-pointer disabled:opacity-75 whitespace-nowrap"
             >
               {searching ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
@@ -718,182 +536,130 @@ export default function BookingSearch() {
               )}
             </motion.button>
           </div>
-
         </form>
       </div>
 
-      {/* Multi-Modal Trip Modal with Framer Motion */}
-      <AnimatePresence>
-        {multiModalOpen && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
-          >
-            <motion.div 
-              initial={{ scale: 0.95, opacity: 0, y: 15 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 15 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-              className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-purple-100"
-            >
-              <div className="flex items-center justify-between pb-2.5 border-b border-gray-100">
-                <div className="flex items-center gap-2">
-                  <Network className="w-4 h-4 text-[#652BE8]" />
-                  <h3 className="text-base font-bold text-[#11152F]">Multi-Modal Trip</h3>
-                  <span className="text-[10px] font-bold text-[#652BE8] bg-purple-100 px-2 py-0.5 rounded-full">Beta</span>
-                </div>
-                <button 
-                  onClick={() => setMultiModalOpen(false)}
-                  className="w-7 h-7 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              
-              <p className="text-xs text-gray-600 mt-2.5 leading-relaxed">
-                Combine Bus + Train + Flight in one single ticket with connection protection.
-              </p>
-
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => {
-                  setMultiModalOpen(false);
-                  addToast?.({ title: 'Multi-Modal Route Saved', type: 'success' });
-                }}
-                className="mt-4 w-full py-2.5 rounded-xl bg-[#652BE8] text-white font-bold text-xs hover:bg-[#5320c7] transition-colors cursor-pointer"
-              >
-                Explore Connected Routes
-              </motion.button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* DYNAMIC REAL-TIME RESULTS MODAL tailored per active transport mode */}
+      {/* Real-Time Search Results Modal */}
       <AnimatePresence>
         {resultsModalOpen && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
           >
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
               transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-              className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-gray-100 max-h-[85vh] overflow-y-auto"
+              className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-[#E2E8F0] max-h-[85vh] overflow-y-auto"
             >
-              {/* Modal Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+              <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 flex items-center justify-center text-[#652BE8] shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-[#EFF6FF] flex items-center justify-center text-[#2563EB] shadow-xs">
                     {activeTab === 'flight' ? <Plane className="w-5 h-5" /> : activeTab === 'train' ? <Train className="w-5 h-5" /> : <Bus className="w-5 h-5" />}
                   </div>
                   <div>
-                    <h3 className="text-base sm:text-lg font-black text-[#11152F]">
-                      Available Real-Time {activeTab.toUpperCase()} Options
+                    <h3 className="text-base sm:text-lg font-black text-[#0F172A]">
+                      Available {currentModeInfo.label} Options
                     </h3>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-[#64748B]">
                       {fromCity} → {toCity} • {journeyDate} • {passengers}
                     </p>
                   </div>
                 </div>
 
-                <button 
+                <button
                   onClick={() => setResultsModalOpen(false)}
-                  className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 cursor-pointer"
+                  className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#64748B] hover:text-[#0F172A] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Real-Time Filter Pills Bar */}
-              <div className="flex items-center gap-2 py-3 overflow-x-auto text-[11px] font-bold text-gray-600">
-                <span className="text-[#652BE8] font-bold flex items-center gap-1">
-                  <Zap className="w-3.5 h-3.5 text-[#652BE8]" />
-                  <span>Real-Time Live Telemetry</span>
+              <div className="flex items-center gap-2 py-3 overflow-x-auto text-[11px] font-bold text-[#64748B]">
+                <span className="text-[#2563EB] font-bold flex items-center gap-1">
+                  <Zap className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span>Live Fare Sync</span>
                 </span>
-                <span className="text-gray-300">•</span>
-                <span className="bg-gray-100 px-2 py-0.5 rounded-full">Lowest Fare Guarantee</span>
-                <span className="bg-gray-100 px-2 py-0.5 rounded-full">Instant Digital Ticket</span>
+                <span className="text-slate-300">•</span>
+                <span className="bg-slate-100 px-2 py-0.5 rounded-full">Lowest Fare Guarantee</span>
+                <span className="bg-slate-100 px-2 py-0.5 rounded-full">Instant Digital Ticket</span>
               </div>
 
-              {/* Dynamic Inventory Cards tailored per mode */}
               <div className="space-y-3">
-                {currentModeInfo.results.map((item, idx) => (
-                  <motion.div 
-                    key={item.id} 
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.08 }}
-                    className="p-4 rounded-2xl border border-gray-200 hover:border-purple-300 hover:bg-purple-50/20 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-[#11152F]">{item.name}</span>
-                        <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-emerald-100 text-emerald-700">★ {item.rating} ({item.reviews})</span>
-                      </div>
-
-                      <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 ${item.tagColor}`}>
-                        {item.tag}
-                      </span>
-
-                      <div className="flex items-center gap-3 text-sm font-extrabold text-[#11152F] mt-2">
-                        <span>{item.depart}</span>
-                        <span className="text-xs text-gray-400 font-normal">→ {item.duration} →</span>
-                        <span>{item.arrive}</span>
-                      </div>
-
-                      {/* Amenities / Perks */}
-                      <div className="flex items-center gap-2 mt-1.5 text-[10.5px] text-gray-500">
-                        {item.amenities.map((a, i) => (
-                          <span key={i} className="flex items-center gap-1">
-                            {i > 0 && <span>•</span>}
-                            <span>{a}</span>
+                {currentModeInfo.results.map((item, idx) => {
+                  const TagIcon = TAG_ICONS[item.tagIcon] || Zap;
+                  return (
+                    <motion.div
+                      key={item.id}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.06 }}
+                      className="p-4 rounded-2xl border border-[#E2E8F0] hover:border-blue-300 hover:bg-blue-50/20 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-black text-[#0F172A]">{item.name}</span>
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                            <Star className="w-2.5 h-2.5 fill-emerald-600 text-emerald-600" />
+                            <span>{item.rating} ({item.reviews})</span>
                           </span>
-                        ))}
+                        </div>
+
+                        <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full mt-1.5 ${item.tagColor}`}>
+                          <TagIcon className="w-3 h-3" />
+                          <span>{item.tag}</span>
+                        </span>
+
+                        <div className="flex items-center gap-3 text-sm font-extrabold text-[#0F172A] mt-2">
+                          <span>{item.depart}</span>
+                          <span className="text-xs text-[#64748B] font-normal">→ {item.duration} →</span>
+                          <span>{item.arrive}</span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[10.5px] text-[#64748B]">
+                          {item.amenities.map((a, i) => (
+                            <span key={i} className="flex items-center gap-1">
+                              {i > 0 && <span>•</span>}
+                              <span>{a}</span>
+                            </span>
+                          ))}
+                        </div>
+
+                        <span className="text-[11px] text-amber-700 font-bold block mt-1">
+                          {item.seatsLeft}
+                        </span>
                       </div>
 
-                      <span className="text-[11px] text-amber-700 font-bold block mt-1">
-                        {item.seatsLeft}
-                      </span>
-                    </div>
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E2E8F0]">
+                        <div className="text-left sm:text-right">
+                          <span className="text-xs text-[#64748B] line-through mr-1.5 block sm:inline">
+                            {formatPrice ? formatPrice(item.originalPriceINR) : `₹${item.originalPriceINR}`}
+                          </span>
+                          <span className="text-xl font-black text-[#0F172A]">
+                            {formatPrice ? formatPrice(item.priceINR) : `₹${item.priceINR}`}
+                          </span>
+                        </div>
 
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
-                      <div className="text-left sm:text-right">
-                        <span className="text-xs text-gray-400 line-through mr-1.5 block sm:inline">$55</span>
-                        <span className="text-xl font-black text-[#11152F]">{item.price}</span>
+                        <motion.button
+                          whileHover={{ scale: 1.04 }}
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => handleSelectSeat(item)}
+                          className="px-5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-md shadow-blue-600/25 transition-colors cursor-pointer"
+                        >
+                          Book Ticket
+                        </motion.button>
                       </div>
-
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => {
-                          setResultsModalOpen(false);
-                          addToast?.({ 
-                            title: `Seat Selected on ${item.name}!`, 
-                            message: `Reserved at ${item.price}. Ready for passenger check-in.`, 
-                            type: 'success' 
-                          });
-                        }}
-                        className="px-5 py-2 rounded-xl bg-[#652BE8] hover:bg-[#5320c7] text-white text-xs font-bold shadow-md shadow-purple-600/30 transition-colors cursor-pointer"
-                      >
-                        Select Seat
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  );
+                })}
               </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { Sparkles, X } from 'lucide-react';
+import { TicketCheck, X } from 'lucide-react';
 import { liveBookingTickerData } from '@/data/travelData';
 
 export default function LiveActivityTicker() {
@@ -38,12 +38,12 @@ export default function LiveActivityTicker() {
   return (
     <div className="fixed bottom-5 left-5 z-40 max-w-xs sm:max-w-sm">
       <div
-        className={`bg-white/95 backdrop-blur-md rounded-2xl shadow-xl p-3 border border-purple-100 flex items-center gap-3 transition-all duration-500 transform ${
+        className={`bg-white/95 backdrop-blur-md rounded-2xl shadow-xl p-3 border border-blue-100 flex items-center gap-3 transition-all duration-500 transform ${
           visible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-3 scale-95'
         }`}
       >
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#652BE8] to-purple-500 flex items-center justify-center text-white flex-shrink-0 shadow-sm">
-          <Sparkles className="w-4 h-4" />
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-blue-500 flex items-center justify-center text-white flex-shrink-0 shadow-sm">
+          <TicketCheck className="w-4 h-4" />
         </div>
 
         <div className="flex-1 min-w-0 pr-1">
@@ -53,7 +53,7 @@ export default function LiveActivityTicker() {
               {currentItem.name} <span className="text-gray-400 font-normal">from {currentItem.city}</span>
             </p>
           </div>
-          <p className="text-[11px] text-[#652BE8] font-semibold truncate mt-0.5">
+          <p className="text-[11px] text-[#2563EB] font-semibold truncate mt-0.5">
             Booked {currentItem.item}
           </p>
         </div>

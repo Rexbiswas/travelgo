@@ -1,33 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="100%" height="100%">
   <defs>
-    <!-- Background Gradient: Rich Vibrant Purple to Deep Violet -->
+    <!-- Background Gradient: Rich Vibrant Blue to Deep Royal Blue -->
     <linearGradient id="travelgoBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#7C3AED" />
-      <stop offset="50%" stop-color="#652BE8" />
-      <stop offset="100%" stop-color="#5218C5" />
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="50%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
     </linearGradient>
 
     <!-- Wing Top Gradient: Pure Crisp White -->
     <linearGradient id="wingTop" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#F5F3FF" />
+      <stop offset="100%" stop-color="#EFF6FF" />
     </linearGradient>
 
-    <!-- Wing Bottom Gradient: Subtle Lavender Shading for Origami Depth -->
+    <!-- Wing Bottom Gradient: Subtle Sky Blue Shading for Origami Depth -->
     <linearGradient id="wingShade" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#EBE5FF" />
-      <stop offset="100%" stop-color="#D8CCFF" />
+      <stop offset="0%" stop-color="#DBEAFE" />
+      <stop offset="100%" stop-color="#BFDBFE" />
     </linearGradient>
 
     <!-- Fold Crease Gradient -->
     <linearGradient id="foldCrease" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#DDD2FE" />
-      <stop offset="100%" stop-color="#C4B5FD" />
+      <stop offset="0%" stop-color="#BFDBFE" />
+      <stop offset="100%" stop-color="#93C5FD" />
     </linearGradient>
 
     <!-- Soft Drop Shadow for Icon Depth -->
     <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#3B0764" flood-opacity="0.35" />
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#1E3A8A" flood-opacity="0.35" />
     </filter>
   </defs>
 

@@ -2,28 +2,28 @@
 
 :root {
   /* TravelGo Design System Tokens */
-  --primary-purple: #652BE8;
-  --primary-purple-hover: #5320C7;
-  --primary-purple-light: #F3EEFF;
-  --bg-page: #F8F8FC;
+  --primary-blue: #2563EB;
+  --primary-blue-hover: #1D4ED8;
+  --primary-blue-light: #EFF6FF;
+  --bg-page: #F8FAFC;
   --surface: #FFFFFF;
-  --text-main: #15162D;
-  --text-secondary: #666A7D;
-  --border-subtle: #E8E6F0;
+  --text-main: #0F172A;
+  --text-secondary: #64748B;
+  --border-subtle: #E2E8F0;
   --success: #16A36A;
   --warning: #F59E0B;
 }
 
 @theme inline {
   --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  --color-primary-purple: #652BE8;
-  --color-primary-purple-hover: #5320C7;
-  --color-primary-purple-light: #F3EEFF;
-  --color-bg-page: #F8F8FC;
+  --color-primary-blue: #2563EB;
+  --color-primary-blue-hover: #1D4ED8;
+  --color-primary-blue-light: #EFF6FF;
+  --color-bg-page: #F8FAFC;
   --color-surface: #FFFFFF;
-  --color-text-main: #15162D;
-  --color-text-secondary: #666A7D;
-  --color-border-subtle: #E8E6F0;
+  --color-text-main: #0F172A;
+  --color-text-secondary: #64748B;
+  --color-border-subtle: #E2E8F0;
   --color-success: #16A36A;
   --color-warning: #F59E0B;
 }
@@ -46,34 +46,34 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F8F8FC;
+  background: #F8FAFC;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D8D4F0;
+  background: #CBD5E1;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #652BE8;
+  background: #2563EB;
 }
 
 /* Reusable Design System Helpers */
 .travelgo-card {
   background-color: #FFFFFF;
-  border: 1px solid #E8E6F0;
+  border: 1px solid #E2E8F0;
   border-radius: 0.75rem;
-  box-shadow: 0 1px 3px 0 rgba(21, 22, 45, 0.04);
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .travelgo-card:hover {
-  border-color: #D3CEE8;
-  box-shadow: 0 8px 20px -4px rgba(101, 43, 232, 0.08);
+  border-color: #CBD5E1;
+  box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.08);
 }
 
 .btn-primary {
-  background-color: #652BE8;
+  background-color: #2563EB;
   color: #FFFFFF;
   font-weight: 700;
   border-radius: 0.625rem;
@@ -81,9 +81,9 @@ body {
 }
 
 .btn-primary:hover {
-  background-color: #5320C7;
+  background-color: #1D4ED8;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(101, 43, 232, 0.25);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 
 @media (prefers-reduced-motion: reduce) {

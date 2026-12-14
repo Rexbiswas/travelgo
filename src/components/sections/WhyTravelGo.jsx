@@ -2,30 +2,21 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Sparkles, Network, BarChart3, MapPin, RotateCcw, Users } from 'lucide-react';
+import { Bot, BarChart3, MapPin, RotateCcw, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function WhyTravelGo() {
   const features = [
     {
       id: 1,
-      icon: <Sparkles className="w-4 h-4 text-[#652BE8]" />,
+      icon: <Bot className="w-4 h-4 text-[#2563EB]" />,
       badge: 'New',
       title: 'AI Travel Planner',
       desc: 'Get the best routes, prices & travel plans with AI.',
       href: '/ai-planner',
-      bgColor: 'bg-[#F6F2FF]',
-      borderColor: 'border-purple-200/70',
-      badgeBg: 'bg-[#652BE8]',
-    },
-    {
-      id: 2,
-      icon: <Network className="w-4 h-4 text-[#7C3AED]" />,
-      title: 'Multi-Modal Trips',
-      desc: 'Plan combined journeys (e.g., Bus + Train + Flight).',
-      href: '/#search',
-      bgColor: 'bg-[#F3EFFE]',
-      borderColor: 'border-purple-200/60',
+      bgColor: 'bg-[#EFF6FF]',
+      borderColor: 'border-blue-200/70',
+      badgeBg: 'bg-[#2563EB]',
     },
     {
       id: 3,
@@ -88,25 +79,25 @@ export default function WhyTravelGo() {
     <section id="why-different" className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-4">
       {/* Section Heading */}
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-lg sm:text-[21px] font-black text-[#15162D] tracking-tight">
-          Why <span className="text-[#652BE8]">TravelGo</span> is Different?
+        <h2 className="text-lg sm:text-[21px] font-black text-[#0F172A] tracking-tight">
+          Why <span className="text-[#2563EB]">TravelGo</span> is Different?
         </h2>
         <Link 
           href="/ai-planner" 
-          className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#652BE8] hover:underline"
+          className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] hover:underline"
         >
           <span>Explore AI Planner</span>
           <span aria-hidden="true">&rarr;</span>
         </Link>
       </div>
 
-      {/* 6 Feature Cards with Framer Motion Stagger */}
+      {/* 5 Feature Cards with Framer Motion Stagger */}
       <motion.div 
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, margin: "-40px" }}
-        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5"
+        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5"
       >
         {features.map((item) => (
           <motion.div
@@ -126,18 +117,18 @@ export default function WhyTravelGo() {
                     {item.icon}
                   </div>
                   {item.badge && (
-                    <span className={`text-[9px] font-bold text-white ${item.badgeBg || 'bg-[#652BE8]'} px-1.5 py-0.2 rounded-full shadow-xs`}>
+                    <span className={`text-[9px] font-bold text-white ${item.badgeBg || 'bg-[#2563EB]'} px-1.5 py-0.2 rounded-full shadow-xs`}>
                       {item.badge}
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-[13px] font-bold text-[#15162D] group-hover:text-[#652BE8] transition-colors leading-tight mb-1">
+                <h3 className="text-[13px] font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors leading-tight mb-1">
                   {item.title}
                 </h3>
               </div>
 
-              <p className="text-[10.5px] text-[#666A7D] font-medium leading-snug mt-1">
+              <p className="text-[10.5px] text-[#64748B] font-medium leading-snug mt-1">
                 {item.desc}
               </p>
             </Link>

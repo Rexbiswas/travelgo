@@ -12,7 +12,7 @@ import {
   Bus,
   Train,
   Plane,
-  Sparkles
+  RotateCcw
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import BrandLogo from '@/components/ui/BrandLogo';
@@ -36,23 +36,21 @@ export default function Footer() {
 
     setSubscribed(true);
     addToast?.({
-      title: '🎉 Subscribed!',
-      message: 'Thank you for joining TravelGo exclusive deals & alerts!',
+      title: 'Subscribed',
+      message: 'Thank you for joining TravelGo exclusive deals & alerts.',
       type: 'success',
     });
     setEmail('');
   };
 
   const bookingLinks = [
-    { name: 'Bus Tickets', href: '/#search' },
-    { name: 'Train Tickets', href: '/#search' },
-    { name: 'Flight Tickets', href: '/#search' },
-    { name: 'Multi-Modal Trips', href: '/#search' },
-    { name: 'Popular Routes', href: '/destinations' },
+    { name: 'Bus Tickets', href: '/?mode=bus#search' },
+    { name: 'Train Tickets', href: '/?mode=train#search' },
+    { name: 'Flight Tickets', href: '/?mode=flight#search' },
+    { name: 'Popular Routes', href: '/hotels' },
   ];
 
   const travelTools = [
-    { name: 'AI Travel Planner', href: '/ai-planner' },
     { name: 'Journey Tracker', href: '/track-journey' },
     { name: 'Price Insights', href: '/offers' },
     { name: 'Smart Refunds', href: '/bookings' },
@@ -68,7 +66,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full bg-[#11152F] text-white border-t border-slate-800/80 pt-12 pb-8 mt-6">
+    <footer className="w-full bg-[#0F172A] text-white border-t border-slate-800/80 pt-12 pb-8 mt-6">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Main 4-Column Grid */}
@@ -85,7 +83,7 @@ export default function Footer() {
                 <BrandLogo size={32} />
               </motion.div>
               <span className="text-2xl font-black tracking-tight text-white">
-                Travel<span className="text-[#8B5CF6]">Go</span>
+                Travel<span className="text-[#3B82F6]">Go</span>
               </span>
             </Link>
 
@@ -100,7 +98,7 @@ export default function Footer() {
                 <span className="text-[11px] font-semibold text-gray-300">Verified Operators</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-purple-400" />
+                <RotateCcw className="w-4 h-4 text-blue-400" />
                 <span className="text-[11px] font-semibold text-gray-300">Smart Refunds</span>
               </div>
             </div>
@@ -116,7 +114,7 @@ export default function Footer() {
                 <li key={item.name}>
                   <Link 
                     href={item.href} 
-                    className="hover:text-purple-400 hover:translate-x-0.5 inline-block transition-all"
+                    className="hover:text-blue-400 hover:translate-x-0.5 inline-block transition-all"
                   >
                     {item.name}
                   </Link>
@@ -135,7 +133,7 @@ export default function Footer() {
                 <li key={item.name}>
                   <Link 
                     href={item.href} 
-                    className="hover:text-purple-400 hover:translate-x-0.5 inline-block transition-all"
+                    className="hover:text-blue-400 hover:translate-x-0.5 inline-block transition-all"
                   >
                     {item.name}
                   </Link>
@@ -150,7 +148,7 @@ export default function Footer() {
               Stay Ahead with Travel Deals
             </h4>
             <p className="text-xs text-gray-400">
-              Get flash sale alerts, promo codes like <span className="text-purple-400 font-bold">FLY20</span> & travel guides directly in your inbox.
+              Get flash sale alerts, promo codes like <span className="text-blue-400 font-bold">FLY20</span> & travel guides directly in your inbox.
             </p>
 
             <form onSubmit={handleSubscribe} className="flex gap-2">
@@ -159,13 +157,13 @@ export default function Footer() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email address"
-                className="flex-1 px-3 py-2 text-xs rounded-xl bg-slate-800/90 border border-slate-700 text-white placeholder-gray-500 focus:outline-none focus:border-[#652BE8] transition-colors"
+                className="flex-1 px-3 py-2 text-xs rounded-xl bg-slate-800/90 border border-slate-700 text-white placeholder-gray-500 focus:outline-none focus:border-[#2563EB] transition-colors"
               />
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 type="submit"
-                className="px-4 py-2 bg-[#652BE8] hover:bg-[#5320c7] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-md shadow-purple-600/30 transition-colors cursor-pointer"
+                className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-md shadow-blue-600/30 transition-colors cursor-pointer"
               >
                 <span>Subscribe</span>
                 <Send className="w-3 h-3" />
@@ -180,9 +178,13 @@ export default function Footer() {
 
         </div>
 
-        {/* Bottom Bar: Copyright & Payment Badges */}
+        {/* Bottom Bar: Copyright & Credit */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
           <p>© {new Date().getFullYear()} TravelGo Inc. All rights reserved.</p>
+
+          <p className="text-xs text-gray-400">
+            Designed by <span className="text-white font-semibold">Rishi</span>
+          </p>
 
           <div className="flex items-center gap-4 text-xs text-gray-400">
             <Link href="/about" className="hover:text-white transition-colors">Privacy Policy</Link>

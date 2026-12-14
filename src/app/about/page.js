@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Plane, Award, Users, Globe2, ShieldCheck, Heart, Star, Sparkles } from 'lucide-react';
+import { Plane, Award, Users, Globe2, ShieldCheck, Heart, Star, CheckCircle2 } from 'lucide-react';
 import { reviewsData } from '@/data/travelData';
 
 export default function AboutPage() {
@@ -16,7 +16,7 @@ export default function AboutPage() {
     {
       title: 'Real-Time Transparency',
       desc: 'No hidden fees, no surge markups. What you see is what you pay, with instant booking confirmations.',
-      icon: Sparkles,
+      icon: CheckCircle2,
     },
     {
       title: 'Uncompromising Safety',

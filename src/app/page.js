@@ -11,7 +11,7 @@ export const metadata = {
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen bg-[#F8F8FC]">
+    <div className="flex flex-col min-h-screen bg-[#F8FAFC]">
       {/* SECTION 2 & 3: Hero Banner with Overlapping Booking Search Panel */}
       <HeroSection />
 

@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BookingModal from "@/components/BookingModal";
 import LiveActivityTicker from "@/components/LiveActivityTicker";
+import FloatingAiButton from "@/components/ui/FloatingAiButton";
 import Toast from "@/components/Toast";
 
 const inter = Inter({
@@ -41,6 +42,7 @@ export default function RootLayout({ children }) {
             <Footer />
             <BookingModal />
             <LiveActivityTicker />
+            <FloatingAiButton />
             <Toast />
           </SmoothScroll>
         </BookingProvider>

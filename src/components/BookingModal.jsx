@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Calendar, Users, Star, CheckCircle, ShieldCheck, Tag, CreditCard, Download, Sparkles, MapPin } from 'lucide-react';
+import { X, Calendar, Users, Star, CheckCircle, ShieldCheck, Tag, CreditCard, Download, TicketCheck, MapPin } from 'lucide-react';
 import { useBooking } from '@/context/BookingContext';
 
 export default function BookingModal() {
@@ -317,7 +317,7 @@ export default function BookingModal() {
             {/* Voucher Card matching real-time booking */}
             <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-6 text-left shadow-2xl relative overflow-hidden">
               <div className="absolute top-0 right-0 p-6 opacity-10">
-                <Sparkles className="w-32 h-32" />
+                <TicketCheck className="w-32 h-32" />
               </div>
 
               <div className="flex items-center justify-between border-b border-slate-700 pb-3">

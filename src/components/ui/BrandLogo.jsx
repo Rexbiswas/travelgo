@@ -17,28 +17,28 @@ export default function BrandLogo({ size = 32, className = '' }) {
       >
         <defs>
           <linearGradient id="logoBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#7C3AED" />
-            <stop offset="50%" stopColor="#652BE8" />
-            <stop offset="100%" stopColor="#5218C5" />
+            <stop offset="0%" stopColor="#3B82F6" />
+            <stop offset="50%" stopColor="#2563EB" />
+            <stop offset="100%" stopColor="#1D4ED8" />
           </linearGradient>
 
           <linearGradient id="logoWingTop" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="100%" stopColor="#F5F3FF" />
+            <stop offset="100%" stopColor="#EFF6FF" />
           </linearGradient>
 
           <linearGradient id="logoWingShade" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#EBE5FF" />
-            <stop offset="100%" stopColor="#D8CCFF" />
+            <stop offset="0%" stopColor="#DBEAFE" />
+            <stop offset="100%" stopColor="#BFDBFE" />
           </linearGradient>
 
           <linearGradient id="logoFoldCrease" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#DDD2FE" />
-            <stop offset="100%" stopColor="#C4B5FD" />
+            <stop offset="0%" stopColor="#BFDBFE" />
+            <stop offset="100%" stopColor="#93C5FD" />
           </linearGradient>
 
           <filter id="logoShadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#3B0764" floodOpacity="0.3" />
+            <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#1E3A8A" floodOpacity="0.3" />
           </filter>
         </defs>
 
@@ -53,7 +53,7 @@ export default function BrandLogo({ size = 32, className = '' }) {
           <path d="M 104 26 L 30 68 L 56 78 Z" fill="url(#logoWingTop)" />
           <path d="M 104 26 L 56 78 L 74 102 Z" fill="url(#logoWingShade)" />
           <path d="M 56 78 L 68 89 L 74 102 Z" fill="url(#logoFoldCrease)" />
-          <path d="M 104 26 L 56 78" stroke="#DDD6FE" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M 104 26 L 56 78" stroke="#BFDBFE" strokeWidth="1.2" strokeLinecap="round" />
         </g>
       </svg>
     </div>

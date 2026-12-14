@@ -10,7 +10,7 @@ export default function HeroSection() {
       
       {/* Scenic Travel Hero Area */}
       <div 
-        className="relative w-full h-[300px] sm:h-[330px] lg:h-[355px] bg-cover bg-center overflow-hidden flex flex-col justify-start pt-7 sm:pt-8"
+        className="relative w-full h-[235px] sm:h-[320px] lg:h-[355px] bg-cover bg-center overflow-hidden flex flex-col justify-start pt-6 sm:pt-8"
         style={{ 
           backgroundImage: "url('/images/hero_banner.jpg')",
           backgroundPosition: 'center 40%'
@@ -28,7 +28,7 @@ export default function HeroSection() {
             className="text-2xl sm:text-3xl lg:text-[40px] font-black tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] leading-tight"
           >
             One Platform for All Your{' '}
-            <span className="text-[#DDD2FE] font-black drop-shadow-[0_2px_8px_rgba(101,43,232,0.8)]">
+            <span className="text-[#c7d8fd] font-black ">
               Travel
             </span>
           </motion.h1>

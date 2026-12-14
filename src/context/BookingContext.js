@@ -138,7 +138,7 @@ export function BookingProvider({ children }) {
     };
     setBookings((prev) => [bookingWithId, ...prev]);
     addToast({
-      title: '🎉 Booking Confirmed!',
+      title: 'Booking Confirmed',
       message: `Reservation confirmed for ${newBooking.title}. Ref: ${bookingWithId.id}`,
       type: 'success',
       duration: 6000,
@@ -168,7 +168,7 @@ export function BookingProvider({ children }) {
       } catch (e) {}
       addToast({
         title: exists ? 'Removed from Wishlist' : 'Saved to Wishlist',
-        message: exists ? 'Item removed from your favorites' : 'Item added to your favorites ❤️',
+        message: exists ? 'Item removed from your favorites' : 'Item added to your favorites',
         type: 'info',
       });
       return updated;

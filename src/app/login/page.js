@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Plane, Lock, Mail, User, Sparkles, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Plane, Lock, Mail, User, KeyRound, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useBooking } from '@/context/BookingContext';
 
 export default function LoginPage() {
@@ -107,7 +107,7 @@ export default function LoginPage() {
             {/* 1-Click Demo Login Bar */}
             <div className="bg-sky-50/70 p-3.5 rounded-2xl border border-sky-100 space-y-2">
               <span className="text-[11px] font-bold text-sky-900 flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-[#0284c7]" />
+                <KeyRound className="w-3.5 h-3.5 text-[#0284c7]" />
                 1-Click Quick Demo Sign-In:
               </span>
               <div className="flex gap-2">

@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 export default function BenefitsStrip() {
   const benefits = [
     {
-      icon: <Zap className="w-4 h-4 text-[#652BE8]" />,
+      icon: <Zap className="w-4 h-4 text-[#2563EB]" />,
       title: 'Real-Time Availability',
       desc: 'Live seats, prices & delays',
     },
@@ -17,13 +17,13 @@ export default function BenefitsStrip() {
       desc: 'Trusted & safe travel',
     },
     {
-      icon: <RefreshCw className="w-4 h-4 text-[#6366F1]" />,
+      icon: <RefreshCw className="w-4 h-4 text-[#3B82F6]" />,
       title: 'Flexible Booking',
       desc: 'Easy change or cancel',
     },
     {
       icon: (
-        <div className="w-4 h-4 rounded-full border border-[#652BE8] flex items-center justify-center font-bold text-[9.5px] text-[#652BE8]">
+        <div className="w-4 h-4 rounded-full border border-[#2563EB] flex items-center justify-center font-bold text-[9.5px] text-[#2563EB]">
           ₹
         </div>
       ),
@@ -47,16 +47,16 @@ export default function BenefitsStrip() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.35, delay: idx * 0.06 }}
-            className="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-[#F3EEFF]/50 transition-colors"
+            className="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-[#EFF6FF]/60 transition-colors"
           >
             <div className="flex-shrink-0">
               {item.icon}
             </div>
             <div>
-              <h4 className="text-[13px] font-bold text-[#15162D] leading-snug">
+              <h4 className="text-[13px] font-bold text-[#0F172A] leading-snug">
                 {item.title}
               </h4>
-              <p className="text-[11px] text-[#666A7D] font-medium leading-tight mt-0.5">
+              <p className="text-[11px] text-[#64748B] font-medium leading-tight mt-0.5">
                 {item.desc}
               </p>
             </div>

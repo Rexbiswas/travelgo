@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Lock, Mail, User, ArrowLeft, ArrowRight, Eye, EyeOff, CheckCircle2, LogOut } from 'lucide-react';
@@ -35,10 +35,9 @@ function AuthFormsContent() {
   const searchParams = useSearchParams();
   const initialTab = searchParams.get('tab') === 'signup' ? 'signup' : 'login';
 
-  const { user, loginUser, logoutUser, addToast } = useBooking();
+  const { user, loginUser, logoutUser } = useBooking();
 
   const [mode, setMode] = useState(initialTab); // 'login' | 'signup'
-  const [googlePromptOpen, setGooglePromptOpen] = useState(false);
 
   // Login form state
   const [loginEmail, setLoginEmail] = useState('');
@@ -51,12 +50,42 @@ function AuthFormsContent() {
   const [signupPassword, setSignupPassword] = useState('');
   const [showSignupPw, setShowSignupPw] = useState(false);
 
-  // Google inline prompt state
-  const [googleName, setGoogleName] = useState('');
-  const [googleEmail, setGoogleEmail] = useState('');
-
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState('');
+
+  const oauthErrorParam = searchParams.get('error');
+  const oauthErrorMap = {
+    google_cancelled: 'Google sign-in was cancelled.',
+    google_not_configured: 'Google OAuth is not configured on the server.',
+    google_state_mismatch: 'Security verification failed. Please try again.',
+    google_no_email: 'Google account did not return an email address.',
+    google_failed: 'Google sign-in failed. Please try again.',
+  };
+  const oauthErrorMessage = oauthErrorParam
+    ? oauthErrorMap[oauthErrorParam] || 'Authentication failed. Please try again.'
+    : '';
+
+  useEffect(() => {
+    const googleStatus = searchParams.get('google');
+    if (googleStatus === 'success') {
+      const match = document.cookie
+        .split('; ')
+        .find((row) => row.startsWith('travelgo_google_session='));
+      if (match) {
+        try {
+          const rawValue = match.split('=').slice(1).join('=');
+          const sessionData = JSON.parse(decodeURIComponent(rawValue));
+          document.cookie = 'travelgo_google_session=; Path=/; Max-Age=0; SameSite=Lax';
+          loginUser(sessionData.name, sessionData.email, sessionData);
+          router.replace('/');
+        } catch {
+          // Ignore malformed cookie
+        }
+      }
+    }
+  }, [searchParams, loginUser, router]);
+
+  const displayError = formError || oauthErrorMessage;
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -128,35 +157,6 @@ function AuthFormsContent() {
     }
   };
 
-  const handleGoogleSubmit = async (e) => {
-    e.preventDefault();
-    setFormError('');
-    if (googleName.trim().length < 2 || !emailRegex.test(googleEmail)) {
-      setFormError('Enter your name and Google email to continue.');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await fetch('/api/auth/google', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: googleName.trim(), email: googleEmail.trim() }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        setFormError(json.message || 'Google sign-in failed.');
-        return;
-      }
-      loginUser(json.data.name, json.data.email, json.data);
-      router.push('/');
-    } catch {
-      setFormError('Unable to reach server. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="h-dvh overflow-hidden bg-[var(--bg-page)] flex items-center justify-center px-4">
       <div className="w-full max-w-[420px]">
@@ -213,11 +213,7 @@ function AuthFormsContent() {
                 <BrandLogo size={28} />
                 <div>
                   <h1 className="text-base font-black text-[var(--text-main)] leading-tight">
-                    {googlePromptOpen
-                      ? 'Continue with Google'
-                      : mode === 'login'
-                      ? 'Sign In to TravelGo'
-                      : 'Create TravelGo Account'}
+                    {mode === 'login' ? 'Sign In to TravelGo' : 'Create TravelGo Account'}
                   </h1>
                   <p className="text-[11px] text-[var(--text-secondary)]">
                     Real-time account access &amp; trip sync
@@ -227,103 +223,46 @@ function AuthFormsContent() {
             </div>
 
             {/* Segmented Switcher: Login / Sign Up */}
-            {!googlePromptOpen && (
-              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F8FAFC] border border-[var(--border-subtle)]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('login');
-                    setFormError('');
-                  }}
-                  className={`py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                    mode === 'login'
-                      ? 'bg-[var(--primary-blue)] text-white shadow-xs'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
-                  }`}
-                >
-                  Login
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('signup');
-                    setFormError('');
-                  }}
-                  className={`py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                    mode === 'signup'
-                      ? 'bg-[var(--primary-blue)] text-white shadow-xs'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
-                  }`}
-                >
-                  Sign Up
-                </button>
-              </div>
-            )}
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F8FAFC] border border-[var(--border-subtle)]">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login');
+                  setFormError('');
+                }}
+                className={`py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  mode === 'login'
+                    ? 'bg-[var(--primary-blue)] text-white shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+                }`}
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signup');
+                  setFormError('');
+                }}
+                className={`py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  mode === 'signup'
+                    ? 'bg-[var(--primary-blue)] text-white shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+                }`}
+              >
+                Sign Up
+              </button>
+            </div>
 
             {/* Inline Error Alert */}
-            {formError && (
+            {displayError && (
               <div className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold">
-                {formError}
+                {displayError}
               </div>
             )}
 
-            {/* Google Inline Form vs Login Form vs Sign Up Form */}
-            {googlePromptOpen ? (
-              <form onSubmit={handleGoogleSubmit} className="space-y-3">
-                <div>
-                  <label className="block text-[11px] font-bold text-[var(--text-main)] mb-1">
-                    Full Name
-                  </label>
-                  <div className="relative">
-                    <User className="w-3.5 h-3.5 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={googleName}
-                      onChange={(e) => setGoogleName(e.target.value)}
-                      placeholder="Your name"
-                      className="w-full pl-9 pr-3 py-2 text-xs bg-[#F8FAFC] border border-[var(--border-subtle)] rounded-xl focus:outline-none focus:border-[var(--primary-blue)] focus:bg-white"
-                      required
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-[var(--text-main)] mb-1">
-                    Google Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="email"
-                      value={googleEmail}
-                      onChange={(e) => setGoogleEmail(e.target.value)}
-                      placeholder="name@gmail.com"
-                      className="w-full pl-9 pr-3 py-2 text-xs bg-[#F8FAFC] border border-[var(--border-subtle)] rounded-xl focus:outline-none focus:border-[var(--primary-blue)] focus:bg-white"
-                      required
-                    />
-                  </div>
-                </div>
-                <div className="flex gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setGooglePromptOpen(false);
-                      setFormError('');
-                    }}
-                    className="flex-1 py-2.5 rounded-xl border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-main)] hover:bg-[#F8FAFC] cursor-pointer"
-                  >
-                    Back
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="flex-[2] py-2.5 rounded-xl bg-[var(--primary-blue)] hover:bg-[var(--primary-blue-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-70"
-                  >
-                    <GoogleIcon />
-                    <span>{loading ? 'Signing in...' : 'Continue'}</span>
-                  </button>
-                </div>
-              </form>
-            ) : mode === 'login' ? (
+            {/* Login Form vs Sign Up Form */}
+            {mode === 'login' ? (
               <form onSubmit={handleLoginSubmit} className="space-y-3">
                 <div>
                   <label className="block text-[11px] font-bold text-[var(--text-main)] mb-1">
@@ -470,30 +409,21 @@ function AuthFormsContent() {
             )}
 
             {/* Divider + Continue with Google Button */}
-            {!googlePromptOpen && (
-              <>
-                <div className="relative flex items-center py-0.5">
-                  <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
-                  <span className="flex-shrink mx-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                    or
-                  </span>
-                  <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
-                </div>
+            <div className="relative flex items-center py-0.5">
+              <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
+              <span className="flex-shrink mx-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                or
+              </span>
+              <div className="flex-grow border-t border-[var(--border-subtle)]"></div>
+            </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGooglePromptOpen(true);
-                    setFormError('');
-                    addToast?.({ title: 'Google Sign-In', message: 'Enter your Google email to continue.', type: 'info' });
-                  }}
-                  className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[var(--border-subtle)] text-[var(--text-main)] text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                >
-                  <GoogleIcon />
-                  <span>Continue with Google</span>
-                </button>
-              </>
-            )}
+            <a
+              href="/api/auth/google"
+              className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[var(--border-subtle)] text-[var(--text-main)] text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <GoogleIcon />
+              <span>Continue with Google</span>
+            </a>
           </div>
         )}
       </div>

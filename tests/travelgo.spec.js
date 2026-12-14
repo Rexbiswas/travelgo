@@ -116,19 +116,25 @@ test.describe('TravelGo Phase 1 — Responsive, Interactive & Regression Suite',
     await expect(page.getByText(/Confirm/i).first()).toBeVisible();
   });
 
-  test('Login & Sign Up page fits on screen with no vertical scroll and Google button', async ({ page }) => {
+  test('Login & Sign Up page fits on screen with no vertical scroll and Google button', async ({ page, request }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/login', { waitUntil: 'load' });
     await expect(page.locator('header')).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Back to Home/i })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Login', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign Up', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Continue with Google/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Continue with Google/i })).toBeVisible();
 
     const noVerticalScroll = await page.evaluate(
       () => document.documentElement.scrollHeight <= document.documentElement.clientHeight
     );
     expect(noVerticalScroll).toBe(true);
+
+    const oauthRes = await request.get('/api/auth/google', { maxRedirects: 0 });
+    expect([302, 307]).toContain(oauthRes.status());
+    const location = oauthRes.headers()['location'] || '';
+    expect(location).toContain('https://accounts.google.com/o/oauth2/v2/auth');
+    expect(location).toContain('redirect_uri=');
 
     await page.getByRole('button', { name: 'Sign Up', exact: true }).click();
     await expect(page.getByText('Create TravelGo Account')).toBeVisible();

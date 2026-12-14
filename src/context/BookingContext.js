@@ -51,11 +51,11 @@ export function BookingProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const toastCounterRef = useRef(0);
   const [user, setUser] = useState({
-    isLoggedIn: true,
-    name: 'Alex Morgan',
-    email: 'alex.traveler@travelgo.com',
-    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
-    membership: 'TravelGo Elite Club',
+    isLoggedIn: false,
+    name: '',
+    email: '',
+    avatar: '',
+    membership: '',
   });
 
   // Load from localStorage on mount asynchronously to avoid cascading render warnings
@@ -73,6 +73,10 @@ export function BookingProvider({ children }) {
         const savedFavs = localStorage.getItem('travelgo_favorites');
         if (savedFavs) {
           setFavorites(JSON.parse(savedFavs));
+        }
+        const savedUser = localStorage.getItem('travelgo_user');
+        if (savedUser) {
+          setUser(JSON.parse(savedUser));
         }
       } catch (e) {
         console.error('Failed to restore from storage:', e);
@@ -197,17 +201,22 @@ export function BookingProvider({ children }) {
     });
   };
 
-  const loginUser = (name, email) => {
-    setUser({
+  const loginUser = (name, email, extra = {}) => {
+    const nextUser = {
       isLoggedIn: true,
+      id: extra.id || '',
       name: name || 'Traveler',
-      email: email || 'traveler@travelgo.com',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
-      membership: 'TravelGo Elite Club',
-    });
+      email: email || '',
+      avatar: extra.avatar || '',
+      membership: extra.membership || 'TravelGo Member',
+    };
+    setUser(nextUser);
+    try {
+      localStorage.setItem('travelgo_user', JSON.stringify(nextUser));
+    } catch {}
     addToast({
-      title: 'Welcome Back!',
-      message: `Signed in as ${name || 'Traveler'}`,
+      title: 'Signed In',
+      message: `Welcome, ${nextUser.name}`,
       type: 'success',
     });
   };
@@ -220,6 +229,9 @@ export function BookingProvider({ children }) {
       avatar: '',
       membership: '',
     });
+    try {
+      localStorage.removeItem('travelgo_user');
+    } catch {}
     addToast({
       title: 'Signed Out',
       message: 'You have been safely logged out.',

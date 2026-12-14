@@ -62,6 +62,11 @@ test.describe('TravelGo Phase 1 — Responsive, Interactive & Regression Suite',
     await page.getByRole('button', { name: 'Notifications' }).click();
     await expect(page.getByText('Mark all as read')).toBeVisible();
     await page.getByText('Mark all as read').click();
+
+    // Account Profile Icon Dropdown (Login / Sign Up)
+    await page.getByRole('button', { name: 'Account menu' }).click();
+    await expect(page.getByRole('link', { name: 'Login', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign Up', exact: true })).toBeVisible();
   });
 
   test('Mobile right-side drawer & Smart AI floating panel', async ({ page }) => {
@@ -109,6 +114,24 @@ test.describe('TravelGo Phase 1 — Responsive, Interactive & Regression Suite',
     await page.goto('/hotels', { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /Book Now/i }).first().click();
     await expect(page.getByText(/Confirm/i).first()).toBeVisible();
+  });
+
+  test('Login & Sign Up page fits on screen with no vertical scroll and Google button', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/login', { waitUntil: 'load' });
+    await expect(page.locator('header')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Back to Home/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Login', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign Up', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Continue with Google/i })).toBeVisible();
+
+    const noVerticalScroll = await page.evaluate(
+      () => document.documentElement.scrollHeight <= document.documentElement.clientHeight
+    );
+    expect(noVerticalScroll).toBe(true);
+
+    await page.getByRole('button', { name: 'Sign Up', exact: true }).click();
+    await expect(page.getByText('Create TravelGo Account')).toBeVisible();
   });
 
   test('All routes return HTTP 200 with zero console errors and zero broken images', async ({ page }) => {

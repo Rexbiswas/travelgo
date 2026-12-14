@@ -19,7 +19,9 @@ import {
   Radar,
   LifeBuoy,
   FileText,
+  LogIn,
   LogOut,
+  UserPlus,
   Award,
   SlidersHorizontal,
   ArrowRight,
@@ -65,7 +67,7 @@ const INITIAL_NOTIFICATIONS = [
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { currency, setCurrency, addToast } = useBooking();
+  const { currency, setCurrency, addToast, user, logoutUser } = useBooking();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null); // 'tickets' | 'trips' | 'tools' | 'lang' | 'notif' | 'user' | null
@@ -193,6 +195,8 @@ export default function Navbar() {
     { lang: 'HI', curr: 'INR', label: 'HI | INR (₹)' },
     { lang: 'EN', curr: 'EUR', label: 'EN | EUR (€)' },
   ];
+
+  if (pathname === '/login') return null;
 
   return (
     <header
@@ -720,69 +724,111 @@ export default function Navbar() {
             </AnimatePresence>
           </div>
 
-          {/* User Profile */}
-          <div className="relative">
-            <button
-              onClick={() => toggleDropdown('user')}
-              className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-[#F8FAFC] transition-colors focus:outline-none cursor-pointer"
-            >
-              <div className="w-8 h-8 rounded-full bg-[var(--primary-blue-light)] border border-blue-200 flex items-center justify-center text-[var(--primary-blue)] font-bold text-xs shadow-xs">
-                <User className="w-4 h-4 text-[var(--primary-blue)]" />
-              </div>
-              <span className="hidden sm:inline-block text-[13.5px] font-semibold text-[var(--text-main)]">
-                Hi, Alex
-              </span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  openDropdown === 'user' ? 'rotate-180 text-[var(--primary-blue)]' : 'text-[var(--text-secondary)]'
-                }`}
-              />
-            </button>
+          {/* User Auth / Profile */}
+          {user?.isLoggedIn ? (
+            <div className="relative">
+              <button
+                onClick={() => toggleDropdown('user')}
+                className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-[#F8FAFC] transition-colors focus:outline-none cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-full bg-[var(--primary-blue-light)] border border-blue-200 flex items-center justify-center text-[var(--primary-blue)] font-bold text-xs shadow-xs">
+                  <User className="w-4 h-4 text-[var(--primary-blue)]" />
+                </div>
+                <span className="hidden sm:inline-block text-[13.5px] font-semibold text-[var(--text-main)]">
+                  Hi, {user.name?.split(' ')[0] || 'Traveler'}
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    openDropdown === 'user' ? 'rotate-180 text-[var(--primary-blue)]' : 'text-[var(--text-secondary)]'
+                  }`}
+                />
+              </button>
 
-            <AnimatePresence>
-              {openDropdown === 'user' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute right-0 mt-1 w-52 bg-[var(--surface)] rounded-xl shadow-[0_12px_32px_rgba(15,23,42,0.12)] border border-[var(--border-subtle)] py-2 z-50"
-                >
-                  <div className="px-4 py-2 border-b border-[var(--border-subtle)]">
-                    <p className="text-xs font-bold text-[var(--text-main)]">Alex Morgan</p>
-                    <p className="text-[11px] text-[var(--text-secondary)]">alex.morgan@travelgo.com</p>
-                  </div>
-                  <Link href="/bookings" className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-[var(--text-main)] hover:bg-[var(--primary-blue-light)] hover:text-[var(--primary-blue)] transition-colors">
-                    <FileText className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-                    <span>My Bookings</span>
-                  </Link>
-                  <Link href="/track-journey" className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-[var(--text-main)] hover:bg-[var(--primary-blue-light)] hover:text-[var(--primary-blue)] transition-colors">
-                    <Radar className="w-3.5 h-3.5 text-[var(--primary-blue)]" />
-                    <span>Live Tracking</span>
-                  </Link>
-                  <Link href="/offers" className="flex sm:hidden items-center gap-2 px-4 py-2 text-xs font-medium text-[var(--text-main)] hover:bg-[var(--primary-blue-light)] hover:text-[var(--primary-blue)] transition-colors">
-                    <Award className="w-3.5 h-3.5 text-[var(--primary-blue)]" />
-                    <span>Travel Points (1,250 pts)</span>
-                  </Link>
-                  <Link href="/login" onClick={() => setOpenDropdown(null)} className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-[var(--text-main)] hover:bg-[var(--primary-blue-light)] hover:text-[var(--primary-blue)] transition-colors">
-                    <User className="w-3.5 h-3.5 text-[var(--primary-blue)]" />
-                    <span>Login / Account</span>
-                  </Link>
-                  <div className="border-t border-[var(--border-subtle)] my-1"></div>
-                  <button
-                    onClick={() => {
-                      addToast?.({ title: 'Signed Out', message: 'See you soon on your next journey!', type: 'info' });
-                      setOpenDropdown(null);
-                    }}
-                    className="w-full flex items-center gap-2 px-4 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 text-left cursor-pointer"
+              <AnimatePresence>
+                {openDropdown === 'user' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 mt-1 w-52 bg-[var(--surface)] rounded-xl shadow-[0_12px_32px_rgba(15,23,42,0.12)] border border-[var(--border-subtle)] py-2 z-50"
                   >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                    <div className="px-4 py-2 border-b border-[var(--border-subtle)]">
+                      <p className="text-xs font-bold text-[var(--text-main)] truncate">{user.name}</p>
+                      <p className="text-[11px] text-[var(--text-secondary)] truncate">{user.email}</p>
+                    </div>
+                    <Link href="/bookings" onClick={() => setOpenDropdown(null)} className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-[var(--text-main)] hover:bg-[var(--primary-blue-light)] hover:text-[var(--primary-blue)] transition-colors">
+                      <FileText className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                      <span>My Bookings</span>
+                    </Link>
+                    <Link href="/track-journey" onClick={() => setOpenDropdown(null)} className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-[var(--text-main)] hover:bg-[var(--primary-blue-light)] hover:text-[var(--primary-blue)] transition-colors">
+                      <Radar className="w-3.5 h-3.5 text-[var(--primary-blue)]" />
+                      <span>Live Tracking</span>
+                    </Link>
+                    <div className="border-t border-[var(--border-subtle)] my-1"></div>
+                    <button
+                      onClick={() => {
+                        logoutUser?.();
+                        setOpenDropdown(null);
+                      }}
+                      className="w-full flex items-center gap-2 px-4 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 text-left cursor-pointer"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ) : (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleDropdown('user')}
+                aria-label="Account menu"
+                aria-expanded={openDropdown === 'user'}
+                className="flex items-center gap-1.5 p-1 pr-2 rounded-full hover:bg-[#F8FAFC] transition-colors focus:outline-none cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-full bg-[var(--primary-blue-light)] border border-blue-200 flex items-center justify-center text-[var(--primary-blue)] shadow-xs">
+                  <User className="w-4 h-4 text-[var(--primary-blue)]" />
+                </div>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    openDropdown === 'user' ? 'rotate-180 text-[var(--primary-blue)]' : 'text-[var(--text-secondary)]'
+                  }`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {openDropdown === 'user' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 mt-1 w-48 bg-[var(--surface)] rounded-xl shadow-[0_12px_32px_rgba(15,23,42,0.12)] border border-[var(--border-subtle)] py-1.5 z-50"
+                  >
+                    <Link
+                      href="/login"
+                      onClick={() => setOpenDropdown(null)}
+                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--primary-blue-light)] hover:text-[var(--primary-blue)] transition-colors"
+                    >
+                      <LogIn className="w-3.5 h-3.5 text-[var(--primary-blue)]" />
+                      <span>Login</span>
+                    </Link>
+                    <Link
+                      href="/login?tab=signup"
+                      onClick={() => setOpenDropdown(null)}
+                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--primary-blue-light)] hover:text-[var(--primary-blue)] transition-colors"
+                    >
+                      <UserPlus className="w-3.5 h-3.5 text-[var(--primary-blue)]" />
+                      <span>Sign Up</span>
+                    </Link>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
 
           {/* Mobile / Tablet Menu Button */}
           <button

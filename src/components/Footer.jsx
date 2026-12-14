@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { 
   Send, 
   ShieldCheck, 
@@ -19,9 +20,12 @@ import BrandLogo from '@/components/ui/BrandLogo';
 import { useBooking } from '@/context/BookingContext';
 
 export default function Footer() {
+  const pathname = usePathname();
   const { addToast } = useBooking();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+
+  if (pathname === '/login') return null;
 
   const handleSubscribe = (e) => {
     e.preventDefault();
